@@ -788,12 +788,14 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 #board .projectChooser select{
   width:100%;min-width:0;height:30px;box-sizing:border-box;padding:0 20px 0 0!important;
   border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
-  color:#54687d;font:600 13px/1.5 var(--type);cursor:pointer;text-overflow:ellipsis;
+  color:#c7c9cc;font:400 13px/1.5 var(--type);cursor:pointer;text-overflow:ellipsis;
   appearance:none;-webkit-appearance:none;pointer-events:auto!important
 }
-#board .projectChooser:after{content:"";position:absolute;right:14px;top:50%;width:5px;height:5px;border-right:1.5px solid #748496;border-bottom:1.5px solid #748496;transform:translateY(-75%) rotate(45deg);pointer-events:none}
-#board .projectChooser select:hover:not(:disabled){color:#314d68}
-#board .projectChooser select:disabled{cursor:default;color:#87909a}
+#board .projectChooser:after{content:"";position:absolute;right:14px;top:50%;width:5px;height:5px;border-right:1.5px solid #c7c9cc;border-bottom:1.5px solid #c7c9cc;transform:translateY(-75%) rotate(45deg);pointer-events:none}
+#board .projectChooser select:hover:not(:disabled),#board .projectChooser select:focus-visible{color:#74808c}
+#board .projectChooser select option{color:#54687d}
+#board .projectChooser select option:disabled,#board .projectChooser select:disabled{color:#c7c9cc}
+#board .projectChooser select:disabled{cursor:default}
 #board .projectChooser select:focus-visible{outline:none!important;box-shadow:0 1px 0 #879bae!important}
 #extra .projectAction:focus-visible{outline:2px solid #879bae;outline-offset:1px}
 #board .label.project .hideProjectRow{color:#778492;font-size:16px;line-height:1;padding:2px 4px!important;flex:none}
@@ -925,8 +927,8 @@ function projectOptions(projects){
   return projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
 }
 function ganttProjectChooser(available){
-  const label=available.length?'选择已有项目':state.projects.length?'暂无可选项目':'暂无项目';
-  return `<div class="label projectChooser"><select id="ganttProjectPicker" aria-label="选择已有项目" onchange="showGanttProject(this.value)" ${available.length?'':'disabled'}><option value="" selected disabled>${label}</option>${projectOptions(available)}</select></div><div aria-hidden="true"></div>`;
+  const label=available.length?'选择项目':state.projects.length?'暂无可选项目':'暂无项目';
+  return `<div class="label projectChooser"><select id="ganttProjectPicker" aria-label="选择项目" onchange="showGanttProject(this.value)" ${available.length?'':'disabled'}><option value="" selected disabled>${label}</option>${projectOptions(available)}</select></div><div aria-hidden="true"></div>`;
 }
 function showGanttProject(id){
   if(!id||!state.projects.some(p=>p.id===id&&!p.archived))return;
@@ -1180,11 +1182,20 @@ function changeWeeklyProgress(el){
   for(const d of drafts)restoreQuickDraft(d);
   const next=[...document.querySelectorAll('.weeklyProgressSlider')].find(n=>n.dataset.progressId===id&&n.dataset.progressType===type&&Number(n.dataset.progressIndex)===idx);next?.focus({preventScroll:true});
 }
+// The weekly checklist includes unfinished work carried over from earlier weeks.
+// Keep this independent of the Gantt view so historical schedule bars never move.
+function weeklyCarryoverTask(t,weekStartTime){
+  return !t.done&&slots(t).some(z=>+new Date(z.s)<weekStartTime);
+}
+function weeklySubVisible(t,q,a,b){
+  return (+new Date(q.start)<b&&+new Date(q.date)>a)||
+    (!t.done&&!q.done&&+new Date(q.start)<a);
+}
 function renderWeeklyTasks(el){
   let a=weekStart(Date.now()),b=dayPlus(a,7);
-  let list=state.tasks.filter(t=>activeTask(t,a,b));
-  let rows=[...state.pool.filter(t=>!t.done||(+new Date(t.completedAt)>=a&&+new Date(t.completedAt)<b)).map(t=>({t,type:'pool',done:!!t.done})),...list.flatMap(t=>[{t,type:'task',done:!!t.done},...subRanges(t).map((q,idx)=>({t,q,idx,type:'sub',done:!!q.done})).filter(({q})=>+new Date(q.start)<b&&+new Date(q.date)>a)])].sort((x,y)=>Number(x.done)-Number(y.done));
-  const row=({t,q,idx=-1,type,done})=>{let p=state.projects.find(p=>p.id===t.p),pool=type==='pool',sub=type==='sub',name=sub?q.name:t.name,projectName=(p?.name||'未分类')+(sub?' - '+t.name:''),hours=pool?+(t.hours||1):sub?+hoursBetween(t,Math.max(a,+new Date(q.start)),Math.min(b,+new Date(q.date))).toFixed(2):+hoursBetween(t,a,b).toFixed(2),when=(pool?'计划 ':'')+hours+' h',openAction=pool?`editExtra('pool','${t.id}')`:`editTask('${t.id}')`,timeTitle=pool?'预计工时，点击安排时间':sub?subTimeLabel(q)+' · 本周有效排期工时':'本周有效排期工时（非实际计时）';
+  let list=state.tasks.filter(t=>activeTask(t,a,b)||weeklyCarryoverTask(t,a));
+  let rows=[...state.pool.filter(t=>!t.done||(+new Date(t.completedAt)>=a&&+new Date(t.completedAt)<b)).map(t=>({t,type:'pool',done:!!t.done})),...list.flatMap(t=>[{t,type:'task',done:!!t.done},...subRanges(t).map((q,idx)=>({t,q,idx,type:'sub',done:!!q.done})).filter(({q})=>weeklySubVisible(t,q,a,b))])].sort((x,y)=>Number(x.done)-Number(y.done));
+  const row=({t,q,idx=-1,type,done})=>{let p=state.projects.find(p=>p.id===t.p),pool=type==='pool',sub=type==='sub',name=sub?q.name:t.name,projectName=(p?.name||'未分类')+(sub?' - '+t.name:''),hours=pool?+(t.hours||1):sub?+hoursBetween(t,Math.max(a,+new Date(q.start)),Math.min(b,+new Date(q.date))).toFixed(2):+hoursBetween(t,a,b).toFixed(2),when=(pool?'计划 ':'')+hours+' h',openAction=pool?`editExtra('pool','${t.id}')`:`editTask('${t.id}')`,timeTitle=pool?'预计工时，点击安排时间':!done&&hours===0&&(sub?+new Date(q.start)<a:weeklyCarryoverTask(t,a))?(sub?subTimeLabel(q)+' · ':'')+'此前排期尚未完成，本周暂无排期':sub?subTimeLabel(q)+' · 本周有效排期工时':'本周有效排期工时（非实际计时）';
     return `<div class="weeklyTask ${done?'weeklyFinished':''}"><div class="weeklyLine3"><button class="weeklyName" onclick="${openAction}" title="${esc(name)}">${esc(name)}</button><div class="weeklyProjectCell"><i class="dot weeklyProjectDot" style="background:${p?.color||'#879bae'}"></i><span class="weeklyProjectName" title="${esc(projectName)}">${esc(projectName)}</span></div>${weeklyProgressMarkup(t,type,idx,p?.color||'#879bae')}${pool&&!done?`<button type="button" class="weeklyTimeCell weeklyPlanLink" onclick="planPool('${t.id}')" title="${esc(timeTitle)}">${when}</button>`:`<span class="weeklyTimeCell" title="${esc(timeTitle)}">${when}</span>`}</div></div>`;
   };
   let selected=state.projects.find(p=>p.id===quickTaskProject)||state.projects[0];
