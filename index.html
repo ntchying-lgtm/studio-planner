@@ -810,32 +810,39 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 
 /* Weekly archive and project directory. */
 #extra[data-page="history"]{padding-top:0!important;margin-top:calc(-1 * var(--page-title-height))}
-#extra .historyLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,264px);grid-template-rows:minmax(var(--page-title-height),auto) auto;align-items:start;column-gap:24px;row-gap:var(--page-title-gap)}
+#extra .historyLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--directory-width,264px));grid-template-rows:minmax(var(--page-title-height),auto) auto;align-items:start;column-gap:24px;row-gap:var(--page-title-gap)}
 #extra .historyWeeks,#extra .projectDirectory{min-width:0}
 #extra .projectDirectory{grid-column:2;grid-row:1;padding:0}
 #extra .historyWeeks{grid-column:1/-1;grid-row:2;width:100%}
 
-#extra .projectDirectory h4{margin:14px 0 5px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;font-weight:500;color:var(--muted)}
-#extra .directoryList{max-height:clamp(160px,34vh,400px);max-height:clamp(160px,34dvh,400px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-#extra .directoryList>h4:first-child{margin-top:0;padding-top:0;border-top:0}
-#extra .directoryList p{margin:0;font-size:13px;color:var(--muted)}
+#extra .directoryList{--directory-row-height:33px;display:grid;grid-template-columns:repeat(var(--directory-columns,1),minmax(0,1fr));grid-template-rows:repeat(var(--directory-rows,1),var(--directory-row-height));grid-auto-flow:column;column-gap:16px;min-width:0}
+#extra .directoryList p{margin:0;font-size:13px;color:var(--muted);grid-column:1/-1;align-self:center}
+#extra .directoryControls{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-height:28px;margin-top:4px;color:var(--muted);font-size:12px}
+#extra .directoryControls button{font:400 12px/1.5 var(--type);color:#66798d;border-radius:6px!important;padding:4px 3px!important;white-space:nowrap}
+#extra .directoryControls button:disabled{opacity:.35;cursor:default;background:transparent!important}
+#extra .directoryControls button:focus-visible{outline:2px solid #879bae;outline-offset:1px}
+#extra .directoryPagination{display:flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#extra .directoryToggle{display:inline-flex;align-items:center;gap:7px;margin-left:auto}
+#extra .directoryToggle .directoryChevron{width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .16s ease}
+#extra .directoryToggle[aria-expanded="true"] .directoryChevron{transform:translateY(-2px) rotate(45deg)}
+@media(prefers-reduced-motion:reduce){#extra .directoryToggle .directoryChevron{transition:none}}
 #extra .directoryRow{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:start;gap:8px;min-height:33px;padding:2px 0}
 #extra .directoryRow .directoryColor{height:8px;width:8px;border-radius:50%;margin-top:8px}
-#extra .directoryName{font-size:13px;line-height:1.5;overflow-wrap:anywhere;min-width:0;color:var(--ink);padding-top:3px}
+#extra .directoryName{font-size:13px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--ink);padding-top:3px}
 #extra .directoryRow.archived .directoryName{color:#808790}
 #extra .directoryRow.archived .directoryColor{opacity:.45}
 #extra .projectAction{border-radius:7px!important;white-space:nowrap;font:400 12px/19.5px var(--type);padding:3px 0 6px 8px!important;color:#66798d}
 #extra .projectAction:hover{color:#314d68;background:rgba(84,104,125,.08)!important}
 #extra .historyWeeks>.empty{padding:20px 0}
 @media(max-width:900px){
- #extra .directoryList{max-height:clamp(140px,32vh,320px);max-height:clamp(140px,32dvh,320px)}
+ #extra .directoryList{--directory-row-height:39px}
  #extra .directoryRow{min-height:39px}
  #extra .projectAction{font-size:13px;padding:3px 0 12px 8px!important}
 }
 @media(max-width:520px){
  #extra[data-page="history"]{margin-top:0;padding-top:var(--page-title-gap)!important}
  #extra .historyLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
- #extra .projectDirectory{grid-column:1;grid-row:1;width:min(100%,264px);justify-self:end}
+ #extra .projectDirectory{grid-column:1;grid-row:1;width:min(100%,var(--directory-width,264px));justify-self:end}
 }
 @media(max-width:700px){
  #board .grid>.projectChooser{padding:3px 6px!important}
@@ -969,13 +976,41 @@ function newGanttTask(id){
   const start=now>=range.start&&now<range.end?now:at(+new Date($('anchor').value+'T00:00'),work().start);
   editTask(null,id,start);
 }
-function projectDirectory(){
+// Fold the archived items by default; this is view state only, not archive data.
+let directoryShowArchived=false,directoryPageIndex=0,directoryResizeTimer;
+function directoryColumnLimit(width=$('extra').clientWidth,mobile=matchMedia('(max-width:520px)').matches){
+  // Reserve the left title on larger screens, and never exceed five columns.
+  const available=Math.max(1,(width||264)-(mobile?0:180));
+  return Math.max(1,Math.min(5,Math.floor((available+16)/280)));
+}
+function directoryView(columnLimit=directoryColumnLimit()){
   const active=selectableProjects(),archived=state.projects.filter(p=>p.archived);
+  const all=directoryShowArchived?[...active,...archived]:active;
+  const pageSize=columnLimit*4,pageCount=Math.max(1,Math.ceil(all.length/pageSize));
+  directoryPageIndex=Math.max(0,Math.min(directoryPageIndex,pageCount-1));
+  const visible=all.slice(directoryPageIndex*pageSize,(directoryPageIndex+1)*pageSize);
+  const columns=Math.max(1,Math.ceil(visible.length/4)),rows=Math.max(1,Math.min(4,visible.length));
+  return {visible,archivedCount:archived.length,pageCount,columns,rows,width:columns*264+(columns-1)*16};
+}
+function changeDirectoryPage(step){
+  directoryPageIndex+=step;
+  if(page==='history')renderHistory($('extra'));
+}
+function toggleDirectoryArchived(){
+  directoryShowArchived=!directoryShowArchived;
+  directoryPageIndex=0;
+  if(page==='history')renderHistory($('extra'));
+}
+function projectDirectory(view=directoryView()){
   function row(p){
     const action=p.archived?'恢复':'归档',name=esc(p.name);
-    return `<div class="directoryRow${p.archived?' archived':''}"><i class="directoryColor" style="background:${p.color}" aria-hidden="true"></i><span class="directoryName">${name}</span><button type="button" class="projectAction" data-project-action="${p.id}" aria-label="${action}项目 ${name}" title="${p.archived?'恢复到甘特图的项目选择框':'从甘特图的项目选择框移除，保留已有排期'}" onclick="setProjectArchived('${p.id}',${!p.archived})">${action}</button></div>`;
+    return `<div class="directoryRow${p.archived?' archived':''}"><i class="directoryColor" style="background:${p.color}" aria-hidden="true"></i><span class="directoryName" title="${name}">${name}</span><button type="button" class="projectAction" data-project-action="${p.id}" aria-label="${action}项目 ${name}" title="${p.archived?'恢复到甘特图的项目选择框':'从甘特图的项目选择框移除，保留已有排期'}" onclick="setProjectArchived('${p.id}',${!p.archived})">${action}</button></div>`;
   }
-  return `<section class="projectDirectory" aria-label="项目列表"><div class="directoryList">${active.map(row).join('')}${archived.length?'<h4>已归档</h4>'+archived.map(row).join(''):''}${!state.projects.length?'<p>暂无项目</p>':''}</div></section>`;
+  const {visible,archivedCount,pageCount,columns,rows}=view;
+  const pagination=pageCount>1?`<div class="directoryPagination" aria-label="项目列表分页"><button type="button" onclick="changeDirectoryPage(-1)" aria-label="上一页项目" ${directoryPageIndex===0?'disabled':''}>‹</button><span>${directoryPageIndex+1} / ${pageCount}</span><button type="button" onclick="changeDirectoryPage(1)" aria-label="下一页项目" ${directoryPageIndex===pageCount-1?'disabled':''}>›</button></div>`:'';
+  const toggle=archivedCount?`<button type="button" class="directoryToggle" aria-controls="directoryList" aria-expanded="${directoryShowArchived}" onclick="toggleDirectoryArchived()"><span>已归档 ${archivedCount}</span><i class="directoryChevron" aria-hidden="true"></i></button>`:'';
+  const content=visible.map(row).join('')||`<p>${state.projects.length?'暂无未归档项目':'暂无项目'}</p>`;
+  return `<section class="projectDirectory" aria-label="项目列表"><div id="directoryList" class="directoryList" style="--directory-columns:${columns};--directory-rows:${rows}">${content}</div>${pagination||toggle?`<div class="directoryControls">${pagination}${toggle}</div>`:''}</section>`;
 }
 function setProjectArchived(id,archived){
   const p=state.projects.find(p=>p.id===id);
@@ -1467,7 +1502,7 @@ function rollArchives(){
 function renderHistory(el){
   const prior=el.querySelector('.historyLayout');
   const opened=prior?new Set(Array.from(el.querySelectorAll('.archiveWeek[open]'),week=>week.dataset.week)):null;
-  const previousScroll=el.querySelector('.directoryList')?.scrollTop||0;
+  const directory=directoryView(directoryColumnLimit(el.clientWidth));
 
   const list=[...state.weekArchives].sort((a,b)=>b.week.localeCompare(a.week)),f=n=>Number(n||0).toFixed(1).replace(/\.0$/,'');
   function weeklyArchive(a,i){
@@ -1478,9 +1513,12 @@ function renderHistory(el){
     return `<details class="archiveWeek" data-week="${esc(a.week)}" ${(opened?opened.has(a.week):i===0)?'open':''}><summary><span>${esc(a.week)} — ${esc(dateStr(dayPlus(+new Date(a.week+'T00:00'),6)))}</span><span>${f(a.total)} h · ${a.completed.length} 项完成${meetings.length?' · '+meetings.length+' 个节点时间点':''}</span></summary><div class="archiveBody archiveSimple"><section class="archiveAllocation"><h3>项目投入占比</h3><div class="archiveAllocationContent"><div class="archiveRing" style="background:${ring}" role="img" aria-label="项目工时占比，合计 ${f(total)} 小时"><div><b>${f(total)} h</b><small>本周总工时</small></div></div><div class="archiveProjects">${rows.map(r=>`<div><span><i class="dot" style="display:inline-block;background:${color(r)}"></i>${esc(r.name)}</span><b>${f(r.h)} h · ${Math.round(Number(r.h)/total*100)}%</b></div>`).join('')||'<small>本周无排期工时</small>'}</div></div></section><section class="archiveCompleted"><h3>${meetings.length?'已完成任务 / 节点及会议':'已完成任务'}</h3>${entries.length?`<div class="archiveTaskColumns ${meetings.length?'archiveWithMeetings':''}" tabindex="0" aria-label="本周归档任务及节点，记录较多时可横向滚动">${entries.join('')}</div>`:'<small>本周无完成记录</small>'}</section></div></details>`;
   }
   const weeks=list.map(weeklyArchive).join('')||'<div class="empty">暂无历史周记录。下一周打开网页时会自动归档。</div>';
-  el.innerHTML=`<div class="historyLayout">${projectDirectory()}<div class="historyWeeks">${weeks}</div></div>`;
-  if(previousScroll)el.querySelector('.directoryList').scrollTop=previousScroll;
+  el.innerHTML=`<div class="historyLayout" style="--directory-width:${directory.width}px">${projectDirectory(directory)}<div class="historyWeeks">${weeks}</div></div>`;
 }
+window.addEventListener('resize',()=>{
+  clearTimeout(directoryResizeTimer);
+  directoryResizeTimer=setTimeout(()=>{if(page==='history')renderHistory($('extra'))},100);
+});
 let lastWeeklyRefresh=weekStart(Date.now());
 setInterval(()=>{if(!document.hidden&&!restoringArchive){normalize();const changed=rollArchives(),week=weekStart(Date.now());if(changed){localPersist();queueSync()}if((changed||week!==lastWeeklyRefresh)&&!document.querySelector('dialog[open]')){const drafts=page==='organize'?['task','mile'].map(quickDraft).filter(Boolean):[];lastWeeklyRefresh=week;render();drafts.forEach(restoreQuickDraft)}}},60000);
 
