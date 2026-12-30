@@ -699,16 +699,18 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 #extra .archiveProjects>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px;padding:5px 0;font-size:13px;min-width:0}
 #extra .archiveProjects>div>span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
 #extra .archiveProjects b{white-space:nowrap;font-weight:400;color:#54687d;font-size:12px}
-#extra .archiveTaskColumns{display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,27px);grid-auto-columns:minmax(220px,1fr);column-gap:24px;align-content:start;height:var(--archive-content-height);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
-#extra .archiveTaskColumns>.archiveTask{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;min-height:0;padding:3px 0;align-items:center;font-size:13px;min-width:0}
-#extra .archiveTask>span,#extra .archiveTask small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#extra .archiveTask>span{font-weight:500}
-#extra .archiveTask small{color:#777;text-align:right}
+#extra .archiveTaskColumns{--archive-col-min:220px;--archive-col-gap:24px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,27px);grid-auto-columns:minmax(var(--archive-col-min),1fr);column-gap:var(--archive-col-gap);align-content:start;height:var(--archive-content-height);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
+#extra .archiveTaskColumns.archiveSingleColumn{width:min(100%,max(var(--archive-col-min),calc((100% - var(--archive-col-gap))/2)));grid-auto-columns:minmax(0,1fr)}
+#extra .archiveTaskColumns>.archiveTask{display:grid;grid-template-columns:minmax(0,1fr) 8px;gap:10px;min-height:0;padding:3px 0;align-items:center;font-size:13px;min-width:0}
+#extra .archiveEntryText{display:flex;align-items:baseline;gap:10px;min-width:0;overflow:hidden}
+#extra .archiveEntryName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;flex:0 1 auto}
+#extra .archiveEntryTime{flex:none;white-space:nowrap;color:var(--muted);font-size:11px;font-weight:400;line-height:1.5;text-align:left}
+#extra .archiveEntryDot{display:block;width:8px;height:8px;border-radius:50%;justify-self:end;flex:none}
 #extra .archiveWeek summary{padding:6px 0;color:#54687d}
 .emptySchedule button{margin-left:10px;color:#54687d}
-@media(max-width:1250px){#extra .archiveRing{width:118px;height:118px}#extra .archiveRing>div{width:88px;height:88px}#extra .archiveRing b{font-size:17px}#extra .archiveAllocationContent{gap:10px}#extra .archiveTaskColumns{column-gap:16px;grid-auto-columns:minmax(200px,1fr)}}
+@media(max-width:1250px){#extra .archiveRing{width:118px;height:118px}#extra .archiveRing>div{width:88px;height:88px}#extra .archiveRing b{font-size:17px}#extra .archiveAllocationContent{gap:10px}#extra .archiveTaskColumns{--archive-col-gap:16px;--archive-col-min:200px}}
 @media(max-width:850px) and (min-width:701px){#extra .archiveAllocationContent{flex-direction:column;align-items:start;gap:8px}#extra .archiveProjects{width:100%;min-height:0}#extra .archiveRing{width:100px;height:100px}#extra .archiveRing>div{width:76px;height:76px}#extra .archiveRing small{font-size:10px}}
-@media(max-width:700px){#extra .archiveSimple{grid-template-columns:minmax(0,1fr);height:454px;gap:12px;grid-template-rows:212px 212px;padding:12px 0 6px}#extra .archiveAllocationContent{gap:16px}#extra .archiveRing{width:126px;height:126px}#extra .archiveRing>div{width:94px;height:94px}#extra .archiveTaskColumns{grid-auto-columns:minmax(230px,1fr)}}
+@media(max-width:700px){#extra .archiveSimple{grid-template-columns:minmax(0,1fr);height:454px;gap:12px;grid-template-rows:212px 212px;padding:12px 0 6px}#extra .archiveAllocationContent{gap:16px}#extra .archiveRing{width:126px;height:126px}#extra .archiveRing>div{width:94px;height:94px}#extra .archiveTaskColumns{--archive-col-min:230px}}
 </style>
 <style>
 /* V26.56 — multi-time nodes and meetings */
@@ -767,13 +769,6 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 #extra #milePane .quickMileTime{justify-self:end!important;justify-content:flex-end;width:100%;max-width:234px;}
 #extra #milePane .quickMileTime input{text-align:right!important;}
 #extra #milePane .quickMileTime input::-webkit-date-and-time-value{text-align:right;}
-</style>
-<style>
-#extra .archiveTaskColumns.archiveWithMeetings{grid-auto-columns:minmax(295px,1fr)}
-#extra .archiveTaskColumns>.archiveMeeting{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
-#extra .archiveMeeting>span{display:flex;align-items:center;gap:6px;min-width:0}
-#extra .archiveMeeting .dot{display:inline-block;width:7px;height:7px;flex:none;border-radius:50%}
-#extra .archiveMeeting small{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style>
 #syncDialog{height:auto!important;min-height:0!important;max-height:min(86vh,740px)!important;max-height:min(86dvh,740px)!important;width:min(560px,calc(100vw - 24px))!important;overflow:auto!important}
@@ -1563,8 +1558,21 @@ function renderHistory(el){
     const rows=a.rows.filter(r=>Number.isFinite(+r.h)&&+r.h>0),total=rows.reduce((n,r)=>n+Number(r.h),0),color=r=>/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#879bae';
     let offset=0;const stops=rows.map(r=>{const from=offset;offset+=Number(r.h)/total*100;return `${color(r)} ${from}% ${Math.min(100,offset)}%`});
     const ring=total>0?`conic-gradient(${stops.join(',')})`:'#dedede';
-    const meetings=a.milestones||[],entries=[...a.completed.map(t=>`<div class="archiveTask"><span title="${esc(t.name)}">${esc(t.name)}</span><small title="${esc(t.project||'')}">${esc(t.project||'')}</small></div>`),...meetings.map(m=>`<div class="archiveTask archiveMeeting"><span title="${esc(m.name)}"><i class="dot" style="background:${color(m)}"></i>${esc(m.name)}</span><small title="${esc(m.project+' · '+fmt(m.date))}">${esc(m.project)} · ${esc(fmt(m.date))}</small></div>`)];
-    return `<details class="archiveWeek" data-week="${esc(a.week)}" ${(opened?opened.has(a.week):i===0)?'open':''}><summary><span>${esc(a.week)} — ${esc(dateStr(dayPlus(+new Date(a.week+'T00:00'),6)))}</span><span>${f(a.total)} h · ${a.completed.length} 项完成${meetings.length?' · '+meetings.length+' 个节点时间点':''}</span></summary><div class="archiveBody archiveSimple"><section class="archiveAllocation"><h3>项目投入占比</h3><div class="archiveAllocationContent"><div class="archiveRing" style="background:${ring}" role="img" aria-label="项目工时占比，合计 ${f(total)} 小时"><div><b>${f(total)} h</b><small>本周总工时</small></div></div><div class="archiveProjects">${rows.map(r=>`<div><span><i class="dot" style="display:inline-block;background:${color(r)}"></i>${esc(r.name)}</span><b>${f(r.h)} h · ${Math.round(Number(r.h)/total*100)}%</b></div>`).join('')||'<small>本周无排期工时</small>'}</div></div></section><section class="archiveCompleted"><h3>${meetings.length?'已完成任务 / 节点及会议':'已完成任务'}</h3>${entries.length?`<div class="archiveTaskColumns ${meetings.length?'archiveWithMeetings':''}" tabindex="0" aria-label="本周归档任务及节点，记录较多时可横向滚动">${entries.join('')}</div>`:'<small>本周无完成记录</small>'}</section></div></details>`;
+    const meetings=a.milestones||[];
+    // Use the week's original project color first to match its allocation chart.
+    const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+    const recordedColors=new Map(a.rows.filter(r=>validColor(r.color)).map(r=>[r.name,r.color]));
+    const meetingColors=new Map(meetings.filter(m=>validColor(m.color)).map(m=>[m.project,m.color]));
+    function entryMarkup(entry,meeting=false){
+      const project=entry.project||'未分类';
+      const liveTask=entry.taskId?state.tasks.find(t=>t.id===entry.taskId)||state.pool.find(t=>t.id===entry.taskId):null;
+      const liveProject=state.projects.find(p=>p.id===liveTask?.p)||state.projects.find(p=>p.name===entry.project);
+      const entryColor=[recordedColors.get(entry.project),entry.color,meetingColors.get(entry.project),liveProject?.color].find(validColor)||'#879bae';
+      const time=meeting?`<small class="archiveEntryTime">${esc(fmt(entry.date))}</small>`:'';
+      return `<div class="archiveTask${meeting?' archiveMeeting':''}"><div class="archiveEntryText"><span class="archiveEntryName" title="${esc(entry.name)}">${esc(entry.name)}</span>${time}</div><i class="archiveEntryDot" role="img" aria-label="${esc(project)}" title="${esc(project)}" style="background:${entryColor}"></i></div>`;
+    }
+    const entries=[...a.completed.map(t=>entryMarkup(t)),...meetings.map(m=>entryMarkup(m,true))];
+    return `<details class="archiveWeek" data-week="${esc(a.week)}" ${(opened?opened.has(a.week):i===0)?'open':''}><summary><span>${esc(a.week)} — ${esc(dateStr(dayPlus(+new Date(a.week+'T00:00'),6)))}</span><span>${f(a.total)} h · ${a.completed.length} 项完成${meetings.length?' · '+meetings.length+' 个节点时间点':''}</span></summary><div class="archiveBody archiveSimple"><section class="archiveAllocation"><h3>项目投入占比</h3><div class="archiveAllocationContent"><div class="archiveRing" style="background:${ring}" role="img" aria-label="项目工时占比，合计 ${f(total)} 小时"><div><b>${f(total)} h</b><small>本周总工时</small></div></div><div class="archiveProjects">${rows.map(r=>`<div><span><i class="dot" style="display:inline-block;background:${color(r)}"></i>${esc(r.name)}</span><b>${f(r.h)} h · ${Math.round(Number(r.h)/total*100)}%</b></div>`).join('')||'<small>本周无排期工时</small>'}</div></div></section><section class="archiveCompleted"><h3>${meetings.length?'已完成任务 / 节点及会议':'已完成任务'}</h3>${entries.length?`<div class="archiveTaskColumns${entries.length<=6?' archiveSingleColumn':''}" tabindex="0" aria-label="本周归档任务及节点，记录较多时可横向滚动">${entries.join('')}</div>`:'<small>本周无完成记录</small>'}</section></div></details>`;
   }
   const weeks=list.map(weeklyArchive).join('')||'<div class="empty">暂无历史周记录。下一周打开网页时会自动归档。</div>';
   el.innerHTML=`<div class="historyLayout" style="--directory-width:${directory.width}px">${projectDirectory(directory)}<div class="historyWeeks">${weeks}</div></div>`;
