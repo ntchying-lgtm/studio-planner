@@ -1439,7 +1439,7 @@ function plannerActiveWindow(start,end,view=mode){
 function activeTask(t,start=range?.start,end=range?.end,now=Date.now()){
   [start,end]=plannerActiveWindow(start,end);
   if(!Number.isFinite(start)||!Number.isFinite(end))return !t.done;
-  const completed=t.done?+new Date(t.completedAt||t.e):NaN;
+  const completed=t.done?scheduledCompletionTime(t):NaN;
   if(t.done&&Number.isFinite(completed)&&completed<start)return false;
   return pieces(t).some(([a,b])=>a<end&&b>start)||
     (t.done&&completed>=start&&completed<end);
@@ -1478,24 +1478,78 @@ function addSub(q){
 }
 function readSubs(){return [...$('subList').children].map(r=>{const done=r.querySelector('.subCheck').checked;return {name:r.querySelector('.subName').value.trim(),start:r.querySelector('.subStart').value,date:r.querySelector('.subDate').value,done,progress:done?100:Math.min(99,Math.max(0,Math.round(Number(r.dataset.progress)||0)))}})}
 function subDots(t,a,b,pos){let subs=t.subtasks||[],lastEnd=Math.max(...subs.map(q=>+new Date(q.date))),parentEnd=Math.max(...slots(t).map(z=>+new Date(z.e)));return subs.filter(q=>{let time=+new Date(q.date);return q.done&&time>=a&&time<=b&&!(time===lastEnd&&time===parentEnd)}).map(q=>`<i class="subDot" style="left:clamp(min(5px,50%), ${Math.min(100,Math.max(0,(pos(+new Date(q.date))-pos(a))/Math.max(.001,pos(b)-pos(a))*100))}%, max(50%,calc(100% - 5px)))" title="${esc(q.name)} · ${esc(fmt(q.date))}" aria-label="${esc(q.name)}"></i>`).join('')}
-// V26.64: weekly meeting snapshots, including weeks with no task hours.
+// Scheduled tasks belong to the week of their final scheduled endpoint when completed.
+// Unscheduled checklist tasks still use the time at which they were marked complete.
+function scheduledCompletionTime(t){
+  let end=-Infinity;
+  for(const z of slots(t)){const n=+new Date(z.e);if(Number.isFinite(n))end=Math.max(end,n)}
+  return Number.isFinite(end)?end:+new Date(t.completedAt||t.e);
+}
+// Match legacy completed entries to their source conservatively. Keep entries without
+// an identifiable source so importing an old archive does not discard its history.
+function matchedArchiveCompletions(archives,sources){
+  const linked=new Set(),matched=new Set(),sourceIds=new Set(sources.map(s=>s.t.id));
+  const legacy=new Map(),byLabel=new Map();
+  const signature=(name,project)=>JSON.stringify([name||'',project||'']);
+  for(const a of archives)for(const entry of a.completed){
+    if(entry.taskId&&sourceIds.has(entry.taskId)){linked.add(entry.taskId);matched.add(entry);continue}
+    if(entry.taskId)continue;
+    const k=signature(entry.name,entry.project);
+    if(!legacy.has(k))legacy.set(k,[]);
+    legacy.get(k).push({entry,week:a.week});
+  }
+  for(const source of sources){
+    if(linked.has(source.t.id))continue;
+    const k=signature(source.t.name,source.project);
+    if(!byLabel.has(k))byLabel.set(k,[]);
+    byLabel.get(k).push(source);
+  }
+  for(const [k,group] of byLabel){
+    const old=legacy.get(k)||[],remaining=[];
+    for(const source of group){
+      const recorded=+new Date(source.t.completedAt||'');
+      const oldWeek=Number.isFinite(recorded)?dateStr(weekStart(recorded)):null;
+      const scheduleWeek=Number.isFinite(source.time)?dateStr(weekStart(source.time)):null;
+      const match=old.find(r=>!matched.has(r.entry)&&r.week===oldWeek)||
+        old.find(r=>!matched.has(r.entry)&&r.week===scheduleWeek);
+      if(match)matched.add(match.entry);else remaining.push(source);
+    }
+    const unmatched=old.filter(r=>!matched.has(r.entry));
+    if(remaining.length===1&&unmatched.length===1)matched.add(unmatched[0].entry);
+  }
+  return matched;
+}
+// Retain historical hour/meeting snapshots; reconcile the completed-task list in
+// every finished week, including weeks that were archived before an edit.
 function rollArchives(){
-  const cutoff=weekStart(Date.now()),known=new Map(state.weekArchives.map(a=>[a.week,a])),weeks=new Set(),mileWeeks=new Map();
-  for(const t of state.tasks){for(const [a,b] of pieces(t)){for(let w=weekStart(a);w<Math.min(b,cutoff);w=dayPlus(w,7))weeks.add(w)}if(t.done&&t.completedAt){const w=weekStart(+new Date(t.completedAt));if(w<cutoff)weeks.add(w)}}
-  for(const t of state.pool)if(t.done&&t.completedAt){const w=weekStart(+new Date(t.completedAt));if(Number.isFinite(w)&&w<cutoff)weeks.add(w)}
-  for(const m of state.milestones){const p=state.projects.find(p=>p.id===m.p);for(const date of milestoneDates(m)){const w=weekStart(+new Date(date));if(w>=cutoff)continue;weeks.add(w);if(!mileWeeks.has(w))mileWeeks.set(w,[]);mileWeeks.get(w).push({id:m.id,name:m.name,project:p?.name||'',color:p?.color||'#879bae',date});}}
+  const cutoff=weekStart(Date.now()),known=new Map(state.weekArchives.map(a=>[a.week,a])),weeks=new Set(),mileWeeks=new Map(),completedWeeks=new Map();
+  const projects=new Map(state.projects.map(p=>[p.id,p]));
+  const sources=[
+    ...state.tasks.map(t=>({t,task:true,time:scheduledCompletionTime(t),project:projects.get(t.p)?.name||''})),
+    ...state.pool.map(t=>({t,task:false,time:+new Date(t.completedAt||''),project:projects.get(t.p)?.name||''}))
+  ];
+  for(const a of state.weekArchives){const w=+new Date(a.week+'T00:00');if(Number.isFinite(w)&&w<cutoff)weeks.add(w)}
+  for(const t of state.tasks)for(const [a,b] of pieces(t))for(let w=weekStart(a);w<Math.min(b,cutoff);w=dayPlus(w,7))weeks.add(w);
+  for(const {t,task,time,project} of sources){
+    if(!t.done||!Number.isFinite(time)||time>=cutoff)continue;
+    const w=weekStart(time),end=dayPlus(w,7);weeks.add(w);
+    if(!completedWeeks.has(w))completedWeeks.set(w,[]);
+    completedWeeks.get(w).push({taskId:t.id,name:t.name,project,h:task?hoursBetween(t,w,end):0,subtasks:task?(t.subtasks||[]).filter(q=>q.done).map(q=>q.name):[]});
+  }
+  const matched=matchedArchiveCompletions(state.weekArchives,sources);
+  for(const m of state.milestones){const p=projects.get(m.p);for(const date of milestoneDates(m)){const w=weekStart(+new Date(date));if(w>=cutoff)continue;weeks.add(w);if(!mileWeeks.has(w))mileWeeks.set(w,[]);mileWeeks.get(w).push({id:m.id,name:m.name,project:p?.name||'',color:p?.color||'#879bae',date});}}
   let changed=false;
   for(const w of [...weeks].sort((a,b)=>a-b)){
-    const key=dateStr(w),end=dayPlus(w,7),points=(mileWeeks.get(w)||[]).sort((a,b)=>a.date.localeCompare(b.date));
+    const key=dateStr(w),end=dayPlus(w,7),points=(mileWeeks.get(w)||[]).sort((a,b)=>a.date.localeCompare(b.date)),current=completedWeeks.get(w)||[];
     if(known.has(key)){
       const archive=known.get(key),existing=archive.milestones||[],seen=new Set(existing.map(m=>m.id+'|'+m.date)),added=points.filter(m=>!seen.has(m.id+'|'+m.date));
       if(added.length){archive.milestones=[...existing,...added].sort((a,b)=>a.date.localeCompare(b.date));changed=true;}
+      const completed=[...archive.completed.filter(entry=>!matched.has(entry)),...current];
+      if(cloudCanonical(completed)!==cloudCanonical(archive.completed)){archive.completed=completed;changed=true}
       continue;
     }
     const days=Array.from({length:7},(_,i)=>allocatedHours(state.tasks,dayPlus(w,i),dayPlus(w,i+1)).total),allocation=allocatedHours(state.tasks,w,end),rows=state.projects.map(p=>({name:p.name,color:p.color,h:allocation.byProject.get(p.id)||0})).filter(r=>r.h>0);
-    const completed=state.tasks.filter(t=>t.done&&+new Date(t.completedAt||t.e)>=w&&+new Date(t.completedAt||t.e)<end).map(t=>({name:t.name,project:state.projects.find(p=>p.id===t.p)?.name||'',h:hoursBetween(t,w,end),subtasks:(t.subtasks||[]).filter(q=>q.done).map(q=>q.name)}));
-    completed.push(...state.pool.filter(t=>t.done&&+new Date(t.completedAt)>=w&&+new Date(t.completedAt)<end).map(t=>({name:t.name,project:state.projects.find(p=>p.id===t.p)?.name||'',h:0,subtasks:[]})));
-    state.weekArchives.push({week:key,days,rows,completed,total:days.reduce((a,b)=>a+b,0),milestones:points});changed=true;
+    state.weekArchives.push({week:key,days,rows,completed:current,total:days.reduce((a,b)=>a+b,0),milestones:points});changed=true;
   }
   return changed;
 }
