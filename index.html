@@ -687,7 +687,7 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 </style>
 <style>
 /* V26.51 archive: fixed-height weeks, compact allocation, flowing task columns. */
-#extra .archiveSimple{--archive-content-height:180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,64px);height:250px;box-sizing:border-box;padding:16px 0 22px;align-items:start}
+#extra .archiveSimple{--archive-content-height:180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--archive-section-gap,clamp(24px,4vw,64px));height:250px;box-sizing:border-box;padding:16px 0 22px;align-items:start}
 #extra .archiveSimple>section{min-width:0;min-height:0}
 #extra .archiveSimple h3{height:22px;line-height:22px;margin:0 0 10px;font-size:16px;font-weight:600;color:#54687d}
 #extra .archiveAllocationContent{display:flex;align-items:center;gap:14px;height:var(--archive-content-height);min-width:0}
@@ -699,7 +699,7 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 #extra .archiveProjects>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px;padding:5px 0;font-size:13px;min-width:0}
 #extra .archiveProjects>div>span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
 #extra .archiveProjects b{white-space:nowrap;font-weight:400;color:#54687d;font-size:12px}
-#extra .archiveTaskColumns{--archive-col-min:220px;--archive-col-gap:24px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,27px);grid-auto-columns:minmax(var(--archive-col-min),1fr);column-gap:var(--archive-col-gap);align-content:start;height:var(--archive-content-height);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
+#extra .archiveTaskColumns{--archive-col-min:220px;--archive-col-gap:var(--archive-task-gap,24px);display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,27px);grid-auto-columns:minmax(var(--archive-col-min),1fr);column-gap:var(--archive-col-gap);align-content:start;height:var(--archive-content-height);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
 #extra .archiveTaskColumns.archiveSingleColumn{width:min(100%,max(var(--archive-col-min),calc((100% - var(--archive-col-gap))/2)));grid-auto-columns:minmax(0,1fr)}
 #extra .archiveTaskColumns>.archiveTask{display:grid;grid-template-columns:minmax(0,1fr) 8px;gap:10px;min-height:0;padding:3px 0;align-items:center;font-size:13px;min-width:0}
 #extra .archiveEntryText{display:flex;align-items:baseline;gap:10px;min-width:0;overflow:hidden}
@@ -708,7 +708,7 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 #extra .archiveEntryDot{display:block;width:8px;height:8px;border-radius:50%;justify-self:end;flex:none}
 #extra .archiveWeek summary{padding:6px 0;color:#54687d}
 .emptySchedule button{margin-left:10px;color:#54687d}
-@media(max-width:1250px){#extra .archiveRing{width:118px;height:118px}#extra .archiveRing>div{width:88px;height:88px}#extra .archiveRing b{font-size:17px}#extra .archiveAllocationContent{gap:10px}#extra .archiveTaskColumns{--archive-col-gap:16px;--archive-col-min:200px}}
+@media(max-width:1250px){#extra .archiveRing{width:118px;height:118px}#extra .archiveRing>div{width:88px;height:88px}#extra .archiveRing b{font-size:17px}#extra .archiveAllocationContent{gap:10px}#extra .archiveTaskColumns{--archive-col-min:200px}}
 @media(max-width:850px) and (min-width:701px){#extra .archiveAllocationContent{flex-direction:column;align-items:start;gap:8px}#extra .archiveProjects{width:100%;min-height:0}#extra .archiveRing{width:100px;height:100px}#extra .archiveRing>div{width:76px;height:76px}#extra .archiveRing small{font-size:10px}}
 @media(max-width:700px){#extra .archiveSimple{grid-template-columns:minmax(0,1fr);height:454px;gap:12px;grid-template-rows:212px 212px;padding:12px 0 6px}#extra .archiveAllocationContent{gap:16px}#extra .archiveRing{width:126px;height:126px}#extra .archiveRing>div{width:94px;height:94px}#extra .archiveTaskColumns{--archive-col-min:230px}}
 </style>
@@ -807,12 +807,13 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 
 /* Weekly archive and project directory. */
 #extra[data-page="history"]{padding-top:0!important;margin-top:calc(-1 * var(--page-title-height))}
-#extra .historyLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--directory-width,264px));grid-template-rows:minmax(var(--page-title-height),auto) auto;align-items:start;column-gap:24px;row-gap:var(--page-title-gap)}
+#extra .historyLayout{--archive-section-gap:clamp(24px,4vw,64px);--archive-task-gap:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--directory-width,264px));grid-template-rows:minmax(var(--page-title-height),auto) auto;align-items:start;column-gap:24px;row-gap:var(--page-title-gap)}
+@media(max-width:1250px){#extra .historyLayout{--archive-task-gap:16px}}
 #extra .historyWeeks,#extra .projectDirectory{min-width:0}
 #extra .projectDirectory{grid-column:2;grid-row:1;padding:0}
 #extra .historyWeeks{grid-column:1/-1;grid-row:2;width:100%}
 
-#extra .directoryList{--directory-row-height:33px;display:grid;grid-template-columns:repeat(var(--directory-columns,1),minmax(0,1fr));grid-template-rows:repeat(var(--directory-rows,1),var(--directory-row-height));grid-auto-flow:column;column-gap:16px;min-width:0}
+#extra .directoryList{--directory-row-height:33px;display:grid;grid-template-columns:var(--directory-tracks,minmax(0,1fr));grid-template-rows:repeat(var(--directory-rows,1),var(--directory-row-height));grid-auto-flow:column;column-gap:0;min-width:0}
 #extra .directoryList p{margin:0;font-size:13px;color:var(--muted);grid-column:1/-1;align-self:center}
 #extra .directoryControls{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-height:28px;margin-top:4px;color:var(--muted);font-size:12px}
 #extra .directoryControls button{font:400 12px/1.5 var(--type);color:#66798d;border-radius:6px!important;padding:4px 3px!important;white-space:nowrap}
@@ -974,10 +975,37 @@ function newGanttTask(id){
 }
 // Fold the archived items by default; this is view state only, not archive data.
 let directoryShowArchived=false,directoryPageIndex=0,directoryResizeTimer;
+const DIRECTORY_COLUMN_GAP=48,DIRECTORY_COLUMN_MAX=264,DIRECTORY_NAME_INSET=16;
 function directoryColumnLimit(width=$('extra').clientWidth,mobile=matchMedia('(max-width:520px)').matches){
-  // Reserve the left title on larger screens, and never exceed five columns.
+  // Reserve the title, maintain generous column spacing and never exceed five columns.
   const available=Math.max(1,(width||264)-(mobile?0:180));
-  return Math.max(1,Math.min(5,Math.floor((available+16)/280)));
+  return Math.max(1,Math.min(5,Math.floor((available+DIRECTORY_COLUMN_GAP)/(DIRECTORY_COLUMN_MAX+DIRECTORY_COLUMN_GAP))));
+}
+function directoryGridMetrics(width,columns,viewport=window.innerWidth||width,mobile=matchMedia('(max-width:520px)').matches){
+  width=width||DIRECTORY_COLUMN_MAX;
+  const gap=DIRECTORY_COLUMN_GAP,inset=DIRECTORY_NAME_INSET,reserve=mobile?0:180;
+  const available=Math.max(1,width-reserve);
+  // Compact fallback for phones, narrow windows, and a single project column.
+  const col=Math.max(1,Math.min(DIRECTORY_COLUMN_MAX,(available-gap*(columns-1))/columns));
+  const fallbackWidth=columns*col+(columns-1)*gap;
+  let positions=Array.from({length:columns},(_,i)=>({start:width-fallbackWidth+i*(col+gap),width:col}));
+  if(columns>1&&viewport>700){
+    // The archive below uses a 1:2 section split and two task columns. Each pair
+    // of directory columns shares one task-column origin; place its text (not
+    // the color dot) on that origin and right-align the ending pair.
+    const sectionGap=Math.max(24,Math.min(64,viewport*.04)),taskGap=viewport<=1250?16:24;
+    const taskWidth=(width-sectionGap)/3-taskGap/2,pitch=taskWidth+taskGap;
+    const aligned=Array.from({length:columns},(_,i)=>{
+      const fromRight=columns-1-i,group=Math.floor(fromRight/2);
+      const start=width-taskWidth-inset-group*pitch;
+      const end=group===0?width:start+pitch-gap;
+      const columnWidth=Math.min(DIRECTORY_COLUMN_MAX,(end-start-gap)/2);
+      return {start:fromRight%2?start:end-columnWidth,width:columnWidth};
+    });
+    if(aligned[0].start>=reserve&&aligned.every(p=>p.width>=170))positions=aligned;
+  }
+  const tracks=positions.flatMap((p,i)=>i?[Math.max(0,p.start-positions[i-1].start-positions[i-1].width),p.width]:[p.width]);
+  return {width:width-positions[0].start,tracks:tracks.map(n=>n.toFixed(3)+'px').join(' '),positions};
 }
 function directoryView(columnLimit=directoryColumnLimit()){
   const active=selectableProjects(),archived=state.projects.filter(p=>p.archived);
@@ -986,7 +1014,7 @@ function directoryView(columnLimit=directoryColumnLimit()){
   directoryPageIndex=Math.max(0,Math.min(directoryPageIndex,pageCount-1));
   const visible=all.slice(directoryPageIndex*pageSize,(directoryPageIndex+1)*pageSize);
   const columns=Math.max(1,Math.ceil(visible.length/4)),rows=Math.max(1,Math.min(4,visible.length));
-  return {visible,archivedCount:archived.length,pageCount,columns,rows,width:columns*264+(columns-1)*16};
+  return {visible,archivedCount:archived.length,pageCount,columns,rows,...directoryGridMetrics($('extra').clientWidth,columns)};
 }
 function changeDirectoryPage(step){
   directoryPageIndex+=step;
@@ -998,15 +1026,15 @@ function toggleDirectoryArchived(){
   if(page==='history')renderHistory($('extra'));
 }
 function projectDirectory(view=directoryView()){
-  function row(p){
+  function row(p,index){
     const action=p.archived?'恢复':'归档',name=esc(p.name);
-    return `<div class="directoryRow${p.archived?' archived':''}"><i class="directoryColor" style="background:${p.color}" aria-hidden="true"></i><span class="directoryName" title="${name}">${name}</span><button type="button" class="projectAction" data-project-action="${p.id}" aria-label="${action}项目 ${name}" title="${p.archived?'恢复到甘特图的项目选择框':'从甘特图的项目选择框移除，保留已有排期'}" onclick="setProjectArchived('${p.id}',${!p.archived})">${action}</button></div>`;
+    return `<div class="directoryRow${p.archived?' archived':''}" style="grid-column:${2*Math.floor(index/4)+1};grid-row:${index%4+1}"><i class="directoryColor" style="background:${p.color}" aria-hidden="true"></i><span class="directoryName" title="${name}">${name}</span><button type="button" class="projectAction" data-project-action="${p.id}" aria-label="${action}项目 ${name}" title="${p.archived?'恢复到甘特图的项目选择框':'从甘特图的项目选择框移除，保留已有排期'}" onclick="setProjectArchived('${p.id}',${!p.archived})">${action}</button></div>`;
   }
-  const {visible,archivedCount,pageCount,columns,rows}=view;
+  const {visible,archivedCount,pageCount,rows,tracks}=view;
   const pagination=pageCount>1?`<div class="directoryPagination" aria-label="项目列表分页"><button type="button" onclick="changeDirectoryPage(-1)" aria-label="上一页项目" ${directoryPageIndex===0?'disabled':''}>‹</button><span>${directoryPageIndex+1} / ${pageCount}</span><button type="button" onclick="changeDirectoryPage(1)" aria-label="下一页项目" ${directoryPageIndex===pageCount-1?'disabled':''}>›</button></div>`:'';
   const toggle=archivedCount?`<button type="button" class="directoryToggle" aria-controls="directoryList" aria-expanded="${directoryShowArchived}" onclick="toggleDirectoryArchived()"><span>已归档 ${archivedCount}</span><i class="directoryChevron" aria-hidden="true"></i></button>`:'';
   const content=visible.map(row).join('')||`<p>${state.projects.length?'暂无未归档项目':'暂无项目'}</p>`;
-  return `<section class="projectDirectory" aria-label="项目列表"><div id="directoryList" class="directoryList" style="--directory-columns:${columns};--directory-rows:${rows}">${content}</div>${pagination||toggle?`<div class="directoryControls">${pagination}${toggle}</div>`:''}</section>`;
+  return `<section class="projectDirectory" aria-label="项目列表"><div id="directoryList" class="directoryList" style="--directory-tracks:${tracks};--directory-rows:${rows}">${content}</div>${pagination||toggle?`<div class="directoryControls">${pagination}${toggle}</div>`:''}</section>`;
 }
 function setProjectArchived(id,archived){
   const p=state.projects.find(p=>p.id===id);
