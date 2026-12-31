@@ -476,7 +476,7 @@ input::placeholder,textarea::placeholder,option,optgroup,input::-webkit-datetime
  #extra .weeklyLegend{margin-bottom:15px}#extra .quickTaskForm{gap:4px;padding:4px 6px}
  #extra .quickTaskForm select{flex:0 1 33%;width:33%}
 }
-</style><div id="shell"><main class="main"><div class="topnav"><nav class="nav" id="nav"></nav><div class="dataTools"><button id="syncAuthorize" type="button" hidden onclick="resumeArchive()" title="授权已关联的存档，不需要重新选择文件">授权同步</button><button id="syncStatus" onclick="syncDialog.showModal()" title="存档与工作时间设置">⚙ 设置 · 关联存档</button></div></div><header><h1 id="pageTitle">工作排期</h1><div class="toolbar" id="toolbar"><button onclick="shift(-1)" title="前一天">‹</button><button onclick="today()">今天</button><button onclick="shift(1)" title="后一天">›</button><input id="anchor" type="date" onchange="dayWindowStart=null;rollingWindow=true;render()"><span id="views" data-mode="hour" role="group" aria-label="时间视图"><span class="viewSelection" aria-hidden="true"></span><button type="button" data-view="hour" aria-pressed="true" onclick="setMode('hour')">日</button><button type="button" data-view="day" aria-pressed="false" onclick="setMode('day')">周</button><button type="button" data-view="week" aria-pressed="false" onclick="setMode('week')">月</button></span><select id="filter" aria-label="筛选甘特图项目" onchange="render()"></select><button onclick="undo()" title="撤销上一步（Ctrl+Z，最多三步）">↶</button></div></header><div class="wrap"><div id="extra" class="hidden"></div><div id="schedule"><div class="stats" id="stats"></div><div class="board" id="board"></div></div></div></main></div><dialog id="taskDialog"><form id="taskForm">
+</style><div id="shell"><main class="main"><div class="topnav"><nav class="nav" id="nav"></nav><div class="dataTools"><button id="syncAuthorize" type="button" hidden onclick="resumeArchive()" title="授权已关联的存档，不需要重新选择文件">授权同步</button><button id="syncStatus" onclick="syncDialog.showModal()" title="存档与工作时间设置">⚙ 设置 · 关联存档</button></div></div><header><div class="pageTitleRow"><h1 id="pageTitle">工作排期</h1><div id="archiveModeControl" class="hidden" role="group" aria-label="归档周期"><button id="archiveWeekButton" type="button" aria-pressed="true" onclick="changeArchivePeriod('week')">按周归档</button><button id="archiveMonthButton" type="button" aria-pressed="false" onclick="changeArchivePeriod('month')">按月归档</button></div></div><div class="toolbar" id="toolbar"><button onclick="shift(-1)" title="前一天">‹</button><button onclick="today()">今天</button><button onclick="shift(1)" title="后一天">›</button><input id="anchor" type="date" onchange="dayWindowStart=null;rollingWindow=true;render()"><span id="views" data-mode="hour" role="group" aria-label="时间视图"><span class="viewSelection" aria-hidden="true"></span><button type="button" data-view="hour" aria-pressed="true" onclick="setMode('hour')">日</button><button type="button" data-view="day" aria-pressed="false" onclick="setMode('day')">周</button><button type="button" data-view="week" aria-pressed="false" onclick="setMode('week')">月</button></span><select id="filter" aria-label="筛选甘特图项目" onchange="render()"></select><button id="exportGanttButton" type="button" onclick="exportGanttImage()" title="导出当前视图的完整甘特图 PNG 图片">导出图片</button></div></header><div class="wrap"><div id="extra" class="hidden"></div><div id="schedule"><div class="stats" id="stats"></div><div class="board" id="board"></div></div></div></main></div><dialog id="taskDialog"><form id="taskForm">
 <h2>编辑任务</h2>
 <div class="taskEditorIdentity"><div><label for="tp">所属项目</label><select id="tp" required></select></div><div><label for="tn">任务名称</label><input id="tn" required placeholder="例如：平面调整、方案汇报"></div></div>
 <div class="taskEditorColumns">
@@ -699,8 +699,7 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 #extra .archiveProjects>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px;padding:5px 0;font-size:13px;min-width:0}
 #extra .archiveProjects>div>span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
 #extra .archiveProjects b{white-space:nowrap;font-weight:400;color:#54687d;font-size:12px}
-#extra .archiveTaskColumns{--archive-col-min:220px;--archive-col-gap:var(--archive-task-gap,24px);display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,27px);grid-auto-columns:minmax(var(--archive-col-min),1fr);column-gap:var(--archive-col-gap);align-content:start;height:var(--archive-content-height);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
-#extra .archiveTaskColumns.archiveSingleColumn{width:min(100%,max(var(--archive-col-min),calc((100% - var(--archive-col-gap))/2)));grid-auto-columns:minmax(0,1fr)}
+#extra .archiveTaskColumns{--archive-col-min:220px;--archive-col-gap:var(--archive-task-gap,24px);display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,27px);grid-auto-columns:max(var(--archive-col-min),calc((100% - var(--archive-col-gap) - var(--archive-col-gap))/3));column-gap:var(--archive-col-gap);align-content:start;height:var(--archive-content-height);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
 #extra .archiveTaskColumns>.archiveTask{display:grid;grid-template-columns:minmax(0,1fr) 8px;gap:10px;min-height:0;padding:3px 0;align-items:center;font-size:13px;min-width:0}
 #extra .archiveEntryText{display:flex;align-items:baseline;gap:10px;min-width:0;overflow:hidden}
 #extra .archiveEntryName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;flex:0 1 auto}
@@ -852,6 +851,20 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
  #extra .historyWeeks .archiveWeek summary span:last-child{margin-left:auto}
 }
 </style>
+<style>
+/* Consistent non-working-day shading, without changing scheduling rules. */
+#board .tick.weekend{background:transparent!important}
+#toolbar #filter{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+/* Archive switches sit alongside the title, not in a second row. */
+.pageTitleRow{display:flex;align-items:baseline;gap:24px;min-width:0}
+.pageTitleRow #pageTitle{flex:none}
+#archiveModeControl{display:inline-flex;align-items:baseline;gap:16px;white-space:nowrap;flex:none}
+#archiveModeControl button{padding:0!important;font-size:12px!important;line-height:1.5;font-weight:400;color:#8a9299;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;white-space:nowrap}
+#archiveModeControl button[aria-pressed="true"]{color:#54687d;font-weight:600}
+#archiveModeControl button:hover{color:#54687d;background:transparent!important}
+@media(max-width:520px){.pageTitleRow{gap:16px}#archiveModeControl{gap:12px}}
+#extra .archivePartial{color:#87919a;font-size:12px}
+</style>
 <script>
 const $=id=>document.getElementById(id), H=3600000,D=24*H, key='personal-planner-v1';let state={projects:[],tasks:[]},history=[],mode='day',editing=null,editingP=null;const colors=['#54687d','#879bae','#aacbad','#6a8768','#beb96d','#e47e50','#efb160'];function barInk(hex){let a=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return (.2126*a[0]+.7152*a[1]+.0722*a[2])>.179?'#20201c':'#fff'}const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);const local=d=>{d=new Date(d);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};const dateStr=d=>local(d).slice(0,10);const midnight=d=>new Date(dateStr(d)+'T00:00');const fmt=d=>new Date(d).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}try{let raw=localStorage.getItem(key);if(raw)state=JSON.parse(raw)}catch(e){}function commit(){history.push(JSON.stringify(state));if(history.length>3)history.shift()}function save(){try{if(!persistPlanner())throw Error();$('saveState').textContent='本地已保存 · '+new Date().toLocaleTimeString('zh-CN')}catch(e){$('saveState').textContent='本地保存失败，请立即导出备份。'}render();queueSync()}function undo(){if(history.length){state=JSON.parse(history.pop());save()}}
 // Keep native text undo inside editors; otherwise undo the last saved planner action.
@@ -983,18 +996,18 @@ function directoryColumnLimit(width=$('extra').clientWidth,mobile=matchMedia('(m
 }
 function directoryGridMetrics(width,columns,viewport=window.innerWidth||width,mobile=matchMedia('(max-width:520px)').matches){
   width=width||DIRECTORY_COLUMN_MAX;
-  const gap=DIRECTORY_COLUMN_GAP,inset=DIRECTORY_NAME_INSET,reserve=mobile?0:180;
+  const gap=DIRECTORY_COLUMN_GAP,inset=DIRECTORY_NAME_INSET,reserve=mobile?0:294;
   const available=Math.max(1,width-reserve);
   // Compact fallback for phones, narrow windows, and a single project column.
   const col=Math.max(1,Math.min(DIRECTORY_COLUMN_MAX,(available-gap*(columns-1))/columns));
   const fallbackWidth=columns*col+(columns-1)*gap;
   let positions=Array.from({length:columns},(_,i)=>({start:width-fallbackWidth+i*(col+gap),width:col}));
   if(columns>1&&viewport>700){
-    // The archive below uses a 1:2 section split and two task columns. Each pair
+    // The archive below uses a 1:2 section split and three task columns. Each pair
     // of directory columns shares one task-column origin; place its text (not
     // the color dot) on that origin and right-align the ending pair.
     const sectionGap=Math.max(24,Math.min(64,viewport*.04)),taskGap=viewport<=1250?16:24;
-    const taskWidth=(width-sectionGap)/3-taskGap/2,pitch=taskWidth+taskGap;
+    const taskWidth=(2*(width-sectionGap)/3-2*taskGap)/3,pitch=taskWidth+taskGap;
     const aligned=Array.from({length:columns},(_,i)=>{
       const fromRight=columns-1-i,group=Math.floor(fromRight/2);
       const start=width-taskWidth-inset-group*pitch;
@@ -1002,7 +1015,7 @@ function directoryGridMetrics(width,columns,viewport=window.innerWidth||width,mo
       const columnWidth=Math.min(DIRECTORY_COLUMN_MAX,(end-start-gap)/2);
       return {start:fromRight%2?start:end-columnWidth,width:columnWidth};
     });
-    if(aligned[0].start>=reserve&&aligned.every(p=>p.width>=170))positions=aligned;
+    if(aligned[0].start>=reserve&&aligned.every(p=>p.width>=150))positions=aligned;
   }
   const tracks=positions.flatMap((p,i)=>i?[Math.max(0,p.start-positions[i-1].start-positions[i-1].width),p.width]:[p.width]);
   return {width:width-positions[0].start,tracks:tracks.map(n=>n.toFixed(3)+'px').join(' '),positions};
@@ -1060,7 +1073,8 @@ const daily=scheduleHours(day,dayPlus(day,1),f);
 const total=scheduleHours(start,end,f);
 const capacity=workHours();
 const overloaded=Math.round(daily*H)>Math.round(capacity*H);
-$('stats').innerHTML=`<div class="stat">选定日期排期<b>${+daily.toFixed(2)} h</b></div><div class="stat">当前视图总工时<b>${+total.toFixed(2)} h</b></div><div class="stat">未完成任务<b>${tasks.filter(t=>!t.done&&activeTask(t,start,end,nowForView)).length+pending.length}</b></div><div class="stat">日期负荷<b class="${overloaded?'warning':''}">${overloaded?'超过 '+(+capacity.toFixed(2))+'h':'正常'}</b></div>`;let html=`<div class="grid scale-${mode}" style="grid-template-columns:${labelWidth}px ${w}px;--cell:${cell}px;--half:${cell/2}px"><div class="label head">项目 / 任务 <button class="tiny addProject" onclick="editProject()" title="新建项目">＋ 项目</button></div><div class="ticks">`;for(let i=0;i<count;i++){let d=new Date(axis?dayPlus(start,i*(mode==='week'?7:1)):start+i*unit);let cw=axis?pos(Math.min(end,dayPlus(+d,mode==='week'?7:1)))-pos(+d):cell;let main=mode==='hour'?String(d.getHours()).padStart(2,'0')+':00':(d.getMonth()+1)+'/'+d.getDate();let sub=mode==='hour'?(d.getHours()===0?'次日':''):mode==='week'?'— '+fmtShort(new Date(Math.min(dayPlus(+d,6),dayPlus(end,-1)))):'周'+'日一二三四五六'[d.getDay()];if(mode==='day'){html+=`<div class="tick daytick ${[0,6].includes(d.getDay())?'weekend':''}" style="left:${pos(+d)}px;width:${cw}px"><div>${main} ${sub}</div><div class="halfhead" style="grid-template-columns:${pos(at(+d,work().resume))-pos(+d)}px minmax(0,1fr)"><span style="width:auto" title="${clock(work().start)}–${clock(work().lunch)}">上午</span><span title="${clock(work().resume)}–${clock(work().end)}">下午</span></div></div>`}else{let show=mode!=='hour'||cell>=36||i%2===0||i===Math.floor(work().start)||i===Math.floor(work().end);html+=`<div class="tick ${show?'':'quiettick'}" style="left:${pos(+d)}px;width:${cw}px" title="${main}">${show?main:''}<br><span class="muted">${show?sub:''}</span></div>`}}html+='</div>';let hourShade=mode==='hour'?`<div class="hourshade"><i style="left:0;width:${work().start*cell}px"></i><i style="left:${work().lunch*cell}px;width:${(work().resume-work().lunch)*cell}px"></i><i style="left:${work().end*cell}px;width:${(24-work().end)*cell}px"></i></div>`:'';let guides=axis?'<div class="workguides">'+axis.days.map(z=>`<i style="left:${pos(z.d)}px"></i>${mode==='day'?`<i class="halfguide" style="left:${pos(at(z.d,work().resume))}px"></i>`:''}`).join('')+'</div>':hourShade;let now=Date.now(),line=now>=start&&now<end?`<i class="now" style="left:${pos(now)}px"></i>`:'';
+$('stats').innerHTML=`<div class="stat">选定日期排期<b>${+daily.toFixed(2)} h</b></div><div class="stat">当前视图总工时<b>${+total.toFixed(2)} h</b></div><div class="stat">未完成任务<b>${tasks.filter(t=>!t.done&&activeTask(t,start,end,nowForView)).length+pending.length}</b></div><div class="stat">日期负荷<b class="${overloaded?'warning':''}">${overloaded?'超过 '+(+capacity.toFixed(2))+'h':'正常'}</b></div>`;let html=`<div class="grid scale-${mode}" style="grid-template-columns:${labelWidth}px ${w}px;--cell:${cell}px;--half:${cell/2}px"><div class="label head">项目 / 任务 <button class="tiny addProject" onclick="editProject()" title="新建项目">＋ 项目</button></div><div class="ticks">`;for(let i=0;i<count;i++){let d=new Date(axis?dayPlus(start,i*(mode==='week'?7:1)):start+i*unit);let cw=axis?pos(Math.min(end,dayPlus(+d,mode==='week'?7:1)))-pos(+d):cell;let main=mode==='hour'?String(d.getHours()).padStart(2,'0')+':00':(d.getMonth()+1)+'/'+d.getDate();let sub=mode==='hour'?(d.getHours()===0?'次日':''):mode==='week'?'— '+fmtShort(new Date(Math.min(dayPlus(+d,6),dayPlus(end,-1)))):'周'+'日一二三四五六'[d.getDay()];if(mode==='day'){html+=`<div class="tick daytick ${[0,6].includes(d.getDay())?'weekend':''}" style="left:${pos(+d)}px;width:${cw}px"><div>${main} ${sub}</div><div class="halfhead" style="grid-template-columns:${pos(at(+d,work().resume))-pos(+d)}px minmax(0,1fr)"><span style="width:auto" title="${clock(work().start)}–${clock(work().lunch)}">上午</span><span title="${clock(work().resume)}–${clock(work().end)}">下午</span></div></div>`}else{let show=mode!=='hour'||cell>=36||i%2===0||i===Math.floor(work().start)||i===Math.floor(work().end);html+=`<div class="tick ${show?'':'quiettick'}" style="left:${pos(+d)}px;width:${cw}px" title="${main}">${show?main:''}<br><span class="muted">${show?sub:''}</span></div>`}}const weekendShade=axis?'<div class="hourshade weekendShade">'+axis.days.filter(z=>[0,6].includes(new Date(z.d).getDay())).map(z=>`<i style="left:${pos(z.d)}px;width:${pos(dayPlus(z.d,1))-pos(z.d)}px"></i>`).join('')+'</div>':'';
+html+='</div>';let hourShade=mode==='hour'?`<div class="hourshade"><i style="left:0;width:${work().start*cell}px"></i><i style="left:${work().lunch*cell}px;width:${(work().resume-work().lunch)*cell}px"></i><i style="left:${work().end*cell}px;width:${(24-work().end)*cell}px"></i></div>`:'';let guides=axis?weekendShade+'<div class="workguides">'+axis.days.map(z=>`<i style="left:${pos(z.d)}px"></i>${mode==='day'?`<i class="halfguide" style="left:${pos(at(z.d,work().resume))}px"></i>`:''}`).join('')+'</div>':hourShade;let now=Date.now(),line=now>=start&&now<end?`<i class="now" style="left:${pos(now)}px"></i>`:'';
 for(let p of projects){
   html+=ganttProjectHeading(p,!rowMap.get(p.id).length,guides);
   for(const {t,type} of rowMap.get(p.id)){if(type==='milestones'){const m=t,dates=milestoneDates(m),title=esc(dates.map(fmt).join(' · '));html+=`<div class="label plannerRowLabel" data-row-type="milestones" data-row-id="${m.id}" data-drop-project="${p.id}"><span class="taskname" onclick="editExtra('milestones','${m.id}')" title="${esc(m.name)}">${esc(m.name)}</span><small title="${title}">${esc(milestoneLabel(m))}</small></div><div class="timeline milestoneRow" data-append-mile="${m.id}" ondblclick="addMilestoneAt(event,'${m.id}')" title="双击空白处增加时间点">${guides}${line}${dates.map((date,i)=>{const mt=+new Date(date);if(mt<start||mt>=end)return '';const title=esc(m.name+' | '+fmt(date));return `<button type="button" class="milestone milestonePoint" data-milestone-id="${m.id}" data-mile-index="${i}" style="left:${Math.max(0,Math.min(w,pos(mt)))}px;top:50%!important;--milestone-color:${p.color}" title="${title}" aria-label="${title}" onclick="editExtra('milestones','${m.id}')" ondblclick="event.stopPropagation()"></button>`}).join('')}</div>`}else if(type==='pool'){html+=`<div class="label plannerRowLabel" data-row-type="pool" data-row-id="${t.id}" data-drop-project="${p.id}"><span class="taskname" onclick="editExtra('pool','${t.id}')" title="${esc(t.name)}">${esc(t.name)}</span><small class="unscheduledLabel">待排期</small></div><div class="timeline" ondblclick="appendAt(event,'${t.id}')" data-append-task="${t.id}">${guides}${line}</div>`}else{let s=+new Date(t.s),e=+new Date(t.e),left=pos(Math.max(s,start)),width=pos(Math.min(e,end))-left;html+=`<div class="label plannerRowLabel" data-row-type="tasks" data-row-id="${t.id}" data-drop-project="${p.id}"><span class="taskname" onclick="editTask('${t.id}')" title="${esc(t.name)}">${esc(t.name)}</span><small>${+hoursBetween(t,s,e).toFixed(2)}h${slots(t).length>1?` · ${slots(t).length}段`:""}</small></div><div class="timeline" ondblclick="appendAt(event,'${t.id}')" data-append-task="${t.id}">${guides}${line}${slots(t).flatMap((z,k)=>slotPieces(z).map(([a,b],j,arr)=>({a:Math.max(a,start),b:Math.min(b,end),k,last:j===arr.length-1&&b<=end,z}))).filter(q=>q.b>q.a).map(({a,b,k,last,z})=>`<div class="bar ${t.done?'done':''}" style="left:${pos(a)}px;width:${Math.max(2,pos(b)-pos(a))}px;--project-color:${p.color};--bar-ink:${barInk(p.color)};background:${p.color}" title="${esc(t.name)} | ${fmt(z.s)} – ${fmt(z.e)}" data-task="${t.id}" data-piece-start="${a}" data-piece-end="${b}" data-work-only="${z.workOnly}" onpointerdown="drag(event,'${t.id}',${k})" ondblclick="event.stopPropagation();editTask('${t.id}')">${subDots(t,a,b,pos)}${last?'<i class="handle" title="左右拖动调整时长；周/月视图 Alt＋拖动可增加加班"></i>':''}</div>`).join('')}${progressMarkup(t,pos,start,end,p.color)}</div>`}}}
@@ -1070,6 +1084,107 @@ if(!projects.length){
   html+=`<div class="empty emptySchedule">${message}${f?` <button class="tiny" onclick="newGanttTask('${f}')">＋ 任务</button><button class="tiny" onclick="editProject('${f}')">编辑项目</button>`:''}</div>`;
 }
 let oldScroll=$('board').scrollLeft; let priorMarkers=readCompletionMarkers(); $('board').innerHTML=html; joinBars(); updateCompletionMarkers(priorMarkers,w); if(mode==='hour'){let viewKey=$('anchor').value;let target=hourViewKey===viewKey&&hourViewCell>0?oldScroll/hourViewCell*cell:work().start*cell;hourViewKey=viewKey;hourViewCell=cell;$('board').scrollLeft=target;}else{hourViewKey=null;$('board').scrollLeft=mobile?oldScroll:0;}}
+// Draw the full rendered grid on a canvas, independent of its scroll viewport.
+// No network service or external screenshot library is needed.
+async function exportGanttImage(){
+  const board=$('board'),grid=board.querySelector('.grid'),button=$('exportGanttButton');
+  if(!grid||button.disabled)return;
+  button.disabled=true;
+  const clone=board.cloneNode(true),exportRange=range,exportMode=mode;
+  const width=Math.ceil(Math.max(grid.scrollWidth,grid.getBoundingClientRect().width));
+  let url;
+  try{
+    if(document.fonts?.ready)await document.fonts.ready;
+    clone.classList.add('ganttExportCapture');
+    clone.setAttribute('aria-hidden','true');
+    clone.style.cssText='position:fixed!important;left:-100000px!important;top:0!important;width:'+width+'px!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;pointer-events:none!important;transition:none!important;';
+    const copy=clone.querySelector('.grid');
+    copy.style.width=width+'px';copy.style.minWidth=width+'px';
+    const chooser=copy.querySelector('.projectChooser');
+    if(chooser){const next=chooser.nextElementSibling;if(next?.getAttribute('aria-hidden')==='true')next.remove();chooser.remove()}
+    // Keep the grid geometry and labels; hide only editing controls and resize affordances.
+    copy.querySelectorAll('.tiny,.hideProjectRow,.handle').forEach(el=>el.style.visibility='hidden');
+    clone.querySelectorAll('*').forEach(el=>{el.style.animation='none';el.style.transition='none';if(el.matches('.label,.ticks'))el.style.setProperty('position','relative','important')});
+    // The same board id is retained only in the temporary offscreen clone to inherit all board styles.
+    board.parentNode.appendChild(clone);
+    clone.scrollLeft=clone.scrollTop=0;
+    const bounds=copy.getBoundingClientRect(),w=Math.ceil(bounds.width),h=Math.ceil(bounds.height);
+    if(!w||!h)throw new Error('Empty chart');
+    const margin=18,captionHeight=42,logicalW=w+2*margin,logicalH=h+captionHeight+2*margin;
+    const scale=Math.min(2,16384/logicalW,16384/logicalH,Math.sqrt(48000000/(logicalW*logicalH)));
+    const canvas=document.createElement('canvas');canvas.width=Math.ceil(logicalW*scale);canvas.height=Math.ceil(logicalH*scale);
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
+    ctx.scale(scale,scale);
+    ctx.fillStyle=getComputedStyle(document.body).backgroundColor||'#f4f4f4';ctx.fillRect(0,0,logicalW,logicalH);
+    const font=getComputedStyle(board).fontFamily;
+    ctx.fillStyle='#263238';ctx.font='600 17px '+font;ctx.textBaseline='middle';ctx.fillText('工作排期',margin,margin+9);
+    const title=exportMode==='hour'?'日视图 · '+dateStr(exportRange.start):exportMode==='day'?'周视图 · '+dateStr(exportRange.start)+' — '+dateStr(dayPlus(exportRange.end,-1)):'月视图 · '+dateStr(exportRange.start).slice(0,7);
+    ctx.font='400 12px '+font;ctx.fillStyle='#78838d';ctx.fillText(title,margin,margin+29);
+    ctx.translate(margin,margin+captionHeight);
+    const xy=r=>({x:r.left-bounds.left,y:r.top-bounds.top,w:r.width,h:r.height});
+    const colorVisible=c=>c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)'&&c!=='rgba(0,0,0,0)';
+    function rounded(b,r){
+      ctx.beginPath();if(ctx.roundRect)ctx.roundRect(b.x,b.y,b.w,b.h,r);else ctx.rect(b.x,b.y,b.w,b.h);
+    }
+    function radii(style,b){
+      return ['TopLeft','TopRight','BottomRight','BottomLeft'].map(side=>{
+        const value=style['border'+side+'Radius']||'0';return Math.min(b.w/2,b.h/2,(parseFloat(value)||0)*(value.includes('%')?Math.min(b.w,b.h)/100:1));
+      });
+    }
+    function paint(el){
+      const style=getComputedStyle(el),b=xy(el.getBoundingClientRect());
+      if(style.display==='none'||style.visibility==='hidden'||style.opacity==='0'||b.w<0||b.h<0)return;
+      ctx.save();ctx.globalAlpha*=Number(style.opacity)||1;
+      const r=radii(style,b),roundedBox=r.some(Boolean);
+      if(colorVisible(style.backgroundColor)&&b.w&&b.h){ctx.fillStyle=style.backgroundColor;rounded(b,r);ctx.fill()}
+      // The hourly scale uses a CSS repeating grid; draw those same vertical guides.
+      if(exportMode==='hour'&&el.matches('.timeline,.projectline')&&style.backgroundImage!=='none'){
+        ctx.fillStyle='rgba(17,24,39,.075)';for(let x=0;x<b.w;x+=exportRange.cell)ctx.fillRect(b.x+x,b.y,1,b.h);
+      }
+      const sides=['Top','Right','Bottom','Left'];
+      const bw=sides.map(k=>parseFloat(style['border'+k+'Width'])||0);
+      const bc=sides.map(k=>style['border'+k+'Color']);
+      if(roundedBox&&bw.every(v=>v===bw[0])&&bc.every(v=>v===bc[0])&&bw[0]&&colorVisible(bc[0])){
+        const d=bw[0]/2;ctx.strokeStyle=bc[0];ctx.lineWidth=bw[0];rounded({x:b.x+d,y:b.y+d,w:Math.max(0,b.w-2*d),h:Math.max(0,b.h-2*d)},r.map(v=>Math.max(0,v-d)));ctx.stroke();
+      }else sides.forEach((side,i)=>{
+        const d=bw[i];if(!d||!colorVisible(bc[i]))return;
+        ctx.strokeStyle=bc[i];ctx.lineWidth=d;ctx.setLineDash(style['border'+side+'Style']==='dashed'?[3,3]:[]);
+        ctx.beginPath();
+        if(i===0||i===2){const y=i===0?b.y+d/2:b.y+b.h-d/2;ctx.moveTo(b.x,y);ctx.lineTo(b.x+b.w,y)}
+        else{const x=i===3?b.x+d/2:b.x+b.w-d/2;ctx.moveTo(x,b.y);ctx.lineTo(x,b.y+b.h)}
+        ctx.stroke();ctx.setLineDash([]);
+      });
+      if(['hidden','clip','scroll','auto'].includes(style.overflowX)||['hidden','clip','scroll','auto'].includes(style.overflowY)){
+        rounded(b,r);ctx.clip();
+      }
+      const children=Array.from(el.childNodes);
+      for(const node of children){
+        if(node.nodeType===1){paint(node);continue}
+        if(node.nodeType!==3||!node.textContent.trim()||!colorVisible(style.color))continue;
+        const text=node.textContent.replace(/\s+/g,' ').trim();
+        const rg=document.createRange();rg.selectNodeContents(node);const tr=xy(rg.getBoundingClientRect());
+        if(!tr.w||!tr.h)continue;
+        ctx.font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+        ctx.fillStyle=style.color;ctx.textBaseline='middle';ctx.textAlign='left';
+        let rendered=text,limit=b.x+b.w-tr.x;
+        if(style.textOverflow==='ellipsis'&&ctx.measureText(rendered).width>limit){
+          while(rendered.length&&ctx.measureText(rendered+'…').width>limit)rendered=rendered.slice(0,-1);
+          rendered+='…';
+        }
+        ctx.fillText(rendered,tr.x,tr.y+tr.h/2);
+      }
+      ctx.restore();
+    }
+    // Paint the board background and every chart row, including all offscreen rows/columns.
+    ctx.fillStyle=getComputedStyle(clone).backgroundColor||'#f8f8f8';rounded({x:0,y:0,w,h},8);ctx.fill();ctx.save();rounded({x:0,y:0,w,h},8);ctx.clip();paint(copy);ctx.restore();
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw new Error('PNG creation failed');
+    url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='日序-甘特图-'+dateStr(exportRange.start)+'-'+({hour:'日',day:'周',week:'月'}[exportMode])+'.png';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }catch(error){console.error('Gantt image export:',error);if(url)URL.revokeObjectURL(url);alert('图片导出失败，请缩小浏览器缩放比例后重试。')}
+  finally{clone.remove();button.disabled=false}
+}
+
 function joinBars(){
   for(const row of $('board').querySelectorAll('.timeline')){
     const bars=[...row.querySelectorAll('.bar')].sort((a,b)=>Number(a.dataset.pieceStart)-Number(b.dataset.pieceStart));
@@ -1149,7 +1264,7 @@ function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(n
 let page='schedule', extraType='pool', extraId=null,poolSource=null;
 function normalize(){if(!state.paletteV14){let map={"#2948d9": "#3268a5", "#e45b3b": "#ed553f", "#2d9186": "#52a99f", "#e5b64c": "#f27832", "#a82c70": "#e7a9c8", "#536c92": "#a5d9ed", "#7d9565": "#8ca99d", "#79405c": "#744b78"};state.projects.forEach(p=>{if(map[p.color.toLowerCase()])p.color=map[p.color.toLowerCase()]});state.paletteV14=true}if(!state.paletteV16){const map={"#3268a5": "#54687d", "#ed553f": "#879bae", "#52a99f": "#aacbad", "#f27832": "#6a8768", "#e7a9c8": "#beb96d", "#a5d9ed": "#e47e50", "#8ca99d": "#efb160", "#744b78": "#54687d"};state.projects.forEach(p=>{if(map[p.color.toLowerCase()])p.color=map[p.color.toLowerCase()]});state.paletteV16=true}state.tasks.forEach(t=>{syncSlots(t);t.progress=t.done?100:Math.min(99,Math.max(0,Math.round(Number(t.progress)||0)));});state.pool=Array.isArray(state.pool)?state.pool:[];state.milestones=Array.isArray(state.milestones)?state.milestones:[];for(const m of state.milestones){delete m.done;setMilestoneDates(m,milestoneDates(m));}state.tasks.forEach(t=>{if(!Array.isArray(t.subtasks))t.subtasks=[];if(t.done&&!t.completedAt)t.completedAt=t.e});if(!Array.isArray(state.weekArchives))state.weekArchives=[]}
 function switchPage(next){if(next===page)return;if(page==='schedule')shownProjectIds.clear();page=next;if(next==='report'){dayWindowStart=null;$('anchor').value=dateStr(new Date())}render();if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(const el of [$('pageTitle'),$('toolbar'),page==='schedule'?$('schedule'):$('extra')]){if(!el||el.classList.contains('hidden')||!el.animate)continue;for(const a of el.getAnimations?el.getAnimations():[])a.cancel();el.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'ease-out'});}}
-function renderNav(){const entries=[['schedule','工作排期'],['organize','本周任务'],['report','本周统计'],['history','归档记录']];$('nav').innerHTML=entries.map(([k,n])=>`<button class="${page===k?'selected':''}" onclick="switchPage('${k}')">${n}</button>`).join('');$('pageTitle').textContent=entries.find(x=>x[0]===page)[1];$('pageTitle').closest('header').classList.toggle('hidden',page==='organize');$('pageTitle').classList.toggle('hidden',page==='organize');$('toolbar').classList.toggle('hidden',page!=='schedule');$('schedule').classList.toggle('hidden',page!=='schedule');$('extra').classList.toggle('hidden',page==='schedule');$('extra').dataset.page=page;}
+function renderNav(){const entries=[['schedule','工作排期'],['organize','本周任务'],['report','本周统计'],['history','归档记录']];$('nav').innerHTML=entries.map(([k,n])=>`<button class="${page===k?'selected':''}" onclick="switchPage('${k}')">${n}</button>`).join('');$('pageTitle').textContent=entries.find(x=>x[0]===page)[1];$('pageTitle').closest('header').classList.toggle('hidden',page==='organize');$('pageTitle').classList.toggle('hidden',page==='organize');$('archiveModeControl').classList.toggle('hidden',page!=='history');$('toolbar').classList.toggle('hidden',page!=='schedule');$('schedule').classList.toggle('hidden',page!=='schedule');$('extra').classList.toggle('hidden',page==='schedule');$('extra').dataset.page=page;}
 
 function editExtra(type,id){if(!state.projects.length){editProject();return}extraType=type;extraId=id||null;$('extraDialog').classList.toggle('mileEditor',type==='milestones');$('extraNameLabel').textContent=type==='milestones'?'节点或会议名称':'名称';let x=state[type].find(t=>t.id===id);$('extraTitle').textContent=(id?'编辑':'新建')+(type==='pool'?'待办任务':'节点及会议');
 const choices=page==='schedule'?selectableProjects(x?.p):state.projects;
@@ -1567,7 +1682,7 @@ function rollArchives(){
     if(!t.done||!Number.isFinite(time)||time>=cutoff)continue;
     const w=weekStart(time),end=dayPlus(w,7);weeks.add(w);
     if(!completedWeeks.has(w))completedWeeks.set(w,[]);
-    completedWeeks.get(w).push({taskId:t.id,name:t.name,project,h:task?hoursBetween(t,w,end):0,subtasks:task?(t.subtasks||[]).filter(q=>q.done).map(q=>q.name):[]});
+    completedWeeks.get(w).push({taskId:t.id,name:t.name,project,completedAt:new Date(time).toISOString(),h:task?hoursBetween(t,w,end):0,subtasks:task?(t.subtasks||[]).filter(q=>q.done).map(q=>q.name):[]});
   }
   const matched=matchedArchiveCompletions(state.weekArchives,sources);
   for(const m of state.milestones){const p=projects.get(m.p);for(const date of milestoneDates(m)){const w=weekStart(+new Date(date));if(w>=cutoff)continue;weeks.add(w);if(!mileWeeks.has(w))mileWeeks.set(w,[]);mileWeeks.get(w).push({id:m.id,name:m.name,project:p?.name||'',color:p?.color||'#879bae',date});}}
@@ -1581,17 +1696,99 @@ function rollArchives(){
       if(cloudCanonical(completed)!==cloudCanonical(archive.completed)){archive.completed=completed;changed=true}
       continue;
     }
-    const days=Array.from({length:7},(_,i)=>allocatedHours(state.tasks,dayPlus(w,i),dayPlus(w,i+1)).total),allocation=allocatedHours(state.tasks,w,end),rows=state.projects.map(p=>({name:p.name,color:p.color,h:allocation.byProject.get(p.id)||0})).filter(r=>r.h>0);
-    state.weekArchives.push({week:key,days,rows,completed:current,total:days.reduce((a,b)=>a+b,0),milestones:points});changed=true;
+    const daily=Array.from({length:7},(_,i)=>allocatedHours(state.tasks,dayPlus(w,i),dayPlus(w,i+1))),days=daily.map(a=>a.total),allocation=allocatedHours(state.tasks,w,end),rows=archiveAllocationRows(allocation),dayRows=daily.map(archiveAllocationRows);
+    state.weekArchives.push({week:key,days,rows,dayRows,completed:current,total:days.reduce((a,b)=>a+b,0),milestones:points});changed=true;
   }
   return changed;
 }
+
+// Monthly summaries are derived, never written over the weekly archive.
+let archivePeriod='week';
+function changeArchivePeriod(period){
+  if(!['week','month'].includes(period)||period===archivePeriod)return;
+  archivePeriod=period;renderHistory($('extra'));
+}
+function archiveAllocationRows(allocation){
+  return state.projects.map(p=>({name:p.name,color:p.color,h:allocation.byProject.get(p.id)||0})).filter(r=>r.h>0);
+}
+function monthStart(t){const d=new Date(t);return +new Date(d.getFullYear(),d.getMonth(),1)}
+function nextMonth(t){const d=new Date(t);return +new Date(d.getFullYear(),d.getMonth()+1,1)}
+function monthlyArchiveRecords(now=Date.now()){
+  const thisMonth=monthStart(now),cutoff=weekStart(now),months=new Map(),byId=new Map(state.projects.map(p=>[p.id,p]));
+  function record(m){
+    if(!months.has(m))months.set(m,{week:dateStr(m),rows:[],total:0,completed:[],milestones:[],incomplete:m===thisMonth,through:Math.min(nextMonth(m),cutoff),estimated:false});
+    return months.get(m);
+  }
+  function addRows(r,rows){
+    for(const row of rows){if(!(Number(row.h)>0))continue;const old=r.rows.find(x=>x.name===row.name);if(old)old.h+=Number(row.h);else r.rows.push({...row,h:Number(row.h)});r.total+=Number(row.h)}
+  }
+  const sources=new Map([...state.tasks.map(t=>[t.id,{t,time:scheduledCompletionTime(t),scheduled:true}]),...state.pool.map(t=>[t.id,{t,time:+new Date(t.completedAt||''),scheduled:false}])]);
+  function completionTime(entry,w,e){
+    const source=sources.get(entry.taskId),saved=+new Date(entry.completedAt||'');
+    return [saved,source?.time].find(t=>Number.isFinite(t)&&t>=w&&t<e);
+  }
+  function addCompletion(r,entry){if(!entry.taskId||!r.completed.some(t=>t.taskId===entry.taskId))r.completed.push(entry)}
+  function addMeeting(r,m){if(!r.milestones.some(x=>x.id===m.id&&x.date===m.date))r.milestones.push(m)}
+  for(const a of state.weekArchives){
+    const w=+new Date(a.week+'T00:00:00'),e=dayPlus(w,7);
+    if(!Number.isFinite(w)||e>cutoff)continue;
+    const cross=monthStart(w)!==monthStart(dayPlus(e,-1));
+    // Old archives contain exact daily total hours, but not daily project allocations.
+    // Recover these from retained tasks only when both daily and per-project totals match.
+    let dailyRows=Array.isArray(a.dayRows)&&a.dayRows.length===7&&a.dayRows.every(Array.isArray)?a.dayRows:null;
+    if(cross&&!dailyRows){
+      const live=Array.from({length:7},(_,i)=>allocatedHours(state.tasks,dayPlus(w,i),dayPlus(w,i+1)));
+      const sum=new Map();for(const row of archiveAllocationRows(allocatedHours(state.tasks,w,e)))sum.set(row.name,(sum.get(row.name)||0)+row.h);
+      const archived=new Map();for(const row of a.rows)archived.set(row.name,(archived.get(row.name)||0)+Number(row.h));
+      const close=(x,y)=>Math.abs(Number(x||0)-Number(y||0))<.015;
+      if(live.every((z,i)=>close(z.total,a.days[i]))&&[...new Set([...sum.keys(),...archived.keys()])].every(k=>close(sum.get(k),archived.get(k))))dailyRows=live.map(archiveAllocationRows);
+    }
+    for(let m=monthStart(w);m<e;m=nextMonth(m)){
+      const l=Math.max(w,m),u=Math.min(e,nextMonth(m)),r=record(m);
+      if(l===w&&u===e)addRows(r,a.rows);
+      else{
+        const indices=Array.from({length:7},(_,i)=>i).filter(i=>dayPlus(w,i)>=l&&dayPlus(w,i)<u);
+        if(dailyRows){for(const i of indices)addRows(r,dailyRows[i])}
+        else{
+          const whole=a.days.reduce((n,h)=>n+Math.max(0,Number(h)||0),0),part=indices.reduce((n,i)=>n+Math.max(0,Number(a.days[i])||0),0);
+          const ratio=whole?part/whole:0;
+          addRows(r,a.rows.map(row=>({...row,h:Number(row.h)*ratio})));
+          if(part>0&&a.rows.length>1)r.estimated=true;
+        }
+      }
+      for(const entry of a.completed){
+        const t=completionTime(entry,w,e);
+        // An old snapshot without a date can only be attributed to its original week's Monday.
+        if(t===undefined){if(m===monthStart(w)){addCompletion(r,entry);if(cross)r.estimated=true}}
+        else if(t>=l&&t<u)addCompletion(r,entry);
+      }
+      for(const meeting of a.milestones||[]){const t=+new Date(meeting.date);if(t>=l&&t<u)addMeeting(r,meeting)}
+    }
+  }
+  // A finished natural month can end in the current unarchived week. Include its
+  // remaining days from live records, but never include this unfinished week in the current month.
+  if(cutoff<thisMonth){
+    const m=monthStart(cutoff),allocation=allocatedHours(state.tasks,cutoff,thisMonth);
+    let r=months.get(m);
+    if(allocation.total>0){r=record(m);addRows(r,archiveAllocationRows(allocation))}
+    for(const {t,time,scheduled} of sources.values())if(t.done&&time>=cutoff&&time<thisMonth){
+      r=record(m);addCompletion(r,{taskId:t.id,name:t.name,project:byId.get(t.p)?.name||'',completedAt:new Date(time).toISOString(),h:scheduled?hoursBetween(t,cutoff,thisMonth):0});
+    }
+    for(const meeting of state.milestones)for(const date of milestoneDates(meeting)){
+      const t=+new Date(date);if(t>=cutoff&&t<thisMonth){const p=byId.get(meeting.p);addMeeting(record(m),{id:meeting.id,name:meeting.name,project:p?.name||'',color:p?.color||'#879bae',date})}
+    }
+  }
+  record(thisMonth);
+  return [...months.values()].sort((a,b)=>b.week.localeCompare(a.week));
+}
+
 function renderHistory(el){
   const prior=el.querySelector('.historyLayout');
-  const opened=prior?new Set(Array.from(el.querySelectorAll('.archiveWeek[open]'),week=>week.dataset.week)):null;
+  const opened=prior&&(!prior.dataset?.archivePeriod||prior.dataset.archivePeriod===archivePeriod)?new Set(Array.from(el.querySelectorAll('.archiveWeek[open]'),week=>week.dataset.week)):null;
   const directory=directoryView(directoryColumnLimit(el.clientWidth));
 
-  const list=[...state.weekArchives].sort((a,b)=>b.week.localeCompare(a.week)),f=n=>Number(n||0).toFixed(1).replace(/\.0$/,'');
+  const monthly=archivePeriod==='month';$('archiveWeekButton').setAttribute('aria-pressed',String(!monthly));$('archiveMonthButton').setAttribute('aria-pressed',String(monthly));
+  const periodLabel=monthly?'本月':'本周',list=monthly?monthlyArchiveRecords():[...state.weekArchives].sort((a,b)=>b.week.localeCompare(a.week)),f=n=>Number(n||0).toFixed(1).replace(/\.0$/,'');
   function weeklyArchive(a,i){
     const rows=a.rows.filter(r=>Number.isFinite(+r.h)&&+r.h>0),total=rows.reduce((n,r)=>n+Number(r.h),0),color=r=>/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#879bae';
     let offset=0;const stops=rows.map(r=>{const from=offset;offset+=Number(r.h)/total*100;return `${color(r)} ${from}% ${Math.min(100,offset)}%`});
@@ -1610,10 +1807,10 @@ function renderHistory(el){
       return `<div class="archiveTask${meeting?' archiveMeeting':''}"><div class="archiveEntryText"><span class="archiveEntryName" title="${esc(entry.name)}">${esc(entry.name)}</span>${time}</div><i class="archiveEntryDot" role="img" aria-label="${esc(project)}" title="${esc(project)}" style="background:${entryColor}"></i></div>`;
     }
     const entries=[...a.completed.map(t=>entryMarkup(t)),...meetings.map(m=>entryMarkup(m,true))];
-    return `<details class="archiveWeek" data-week="${esc(a.week)}" ${(opened?opened.has(a.week):i===0)?'open':''}><summary><span>${esc(a.week)} — ${esc(dateStr(dayPlus(+new Date(a.week+'T00:00'),6)))}</span><span>${f(a.total)} h · ${a.completed.length} 项完成${meetings.length?' · '+meetings.length+' 个节点时间点':''}</span></summary><div class="archiveBody archiveSimple"><section class="archiveAllocation"><h3>项目投入占比</h3><div class="archiveAllocationContent"><div class="archiveRing" style="background:${ring}" role="img" aria-label="项目工时占比，合计 ${f(total)} 小时"><div><b>${f(total)} h</b><small>本周总工时</small></div></div><div class="archiveProjects">${rows.map(r=>`<div><span><i class="dot" style="display:inline-block;background:${color(r)}"></i>${esc(r.name)}</span><b>${f(r.h)} h · ${Math.round(Number(r.h)/total*100)}%</b></div>`).join('')||'<small>本周无排期工时</small>'}</div></div></section><section class="archiveCompleted"><h3>${meetings.length?'已完成任务 / 节点及会议':'已完成任务'}</h3>${entries.length?`<div class="archiveTaskColumns${entries.length<=6?' archiveSingleColumn':''}" tabindex="0" aria-label="本周归档任务及节点，记录较多时可横向滚动">${entries.join('')}</div>`:'<small>本周无完成记录</small>'}</section></div></details>`;
+    return `<details class="archiveWeek" data-week="${esc(a.week)}" ${(opened?opened.has(a.week):i===0)?'open':''}><summary><span>${monthly?(a.week.slice(0,4)+'年'+Number(a.week.slice(5,7))+'月'):(esc(a.week)+' — '+esc(dateStr(dayPlus(+new Date(a.week+'T00:00'),6))))}</span><span>${a.incomplete?'<small class="archivePartial">非完整数据 · '+(a.through>+new Date(a.week+'T00:00:00')?'截至 '+fmtShort(new Date(dayPlus(a.through,-1))):'尚无完整周')+'</small>　':''}${f(a.total)} h · ${a.completed.length} 项完成${meetings.length?' · '+meetings.length+' 个节点时间点':''}${a.estimated?' · <small title="旧归档缺少逐日项目工时或任务完成日期，跨月分配为估算">含跨月估算</small>':''}</span></summary><div class="archiveBody archiveSimple"><section class="archiveAllocation"><h3>项目投入占比</h3><div class="archiveAllocationContent"><div class="archiveRing" style="background:${ring}" role="img" aria-label="项目工时占比，合计 ${f(total)} 小时"><div><b>${f(total)} h</b><small>${periodLabel}总工时</small></div></div><div class="archiveProjects">${rows.map(r=>`<div><span><i class="dot" style="display:inline-block;background:${color(r)}"></i>${esc(r.name)}</span><b>${f(r.h)} h · ${Math.round(Number(r.h)/total*100)}%</b></div>`).join('')||'<small>'+periodLabel+'无排期工时</small>'}</div></div></section><section class="archiveCompleted"><h3>${meetings.length?'已完成任务 / 节点及会议':'已完成任务'}</h3>${entries.length?`<div class="archiveTaskColumns" tabindex="0" aria-label="${periodLabel}归档任务及节点，记录较多时可横向滚动">${entries.join('')}</div>`:'<small>'+periodLabel+'无完成记录</small>'}</section></div></details>`;
   }
   const weeks=list.map(weeklyArchive).join('')||'<div class="empty">暂无历史周记录。下一周打开网页时会自动归档。</div>';
-  el.innerHTML=`<div class="historyLayout" style="--directory-width:${directory.width}px">${projectDirectory(directory)}<div class="historyWeeks">${weeks}</div></div>`;
+  el.innerHTML=`<div class="historyLayout" data-archive-period="${archivePeriod}" style="--directory-width:${directory.width}px">${projectDirectory(directory)}<div class="historyWeeks">${weeks}</div></div>`;
 }
 window.addEventListener('resize',()=>{
   clearTimeout(directoryResizeTimer);
