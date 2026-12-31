@@ -492,7 +492,7 @@ input::placeholder,textarea::placeholder,option,optgroup,input::-webkit-datetime
 <div id="cloudSignedIn" hidden class="syncActions"><button type="button" id="cloudNow">立即同步</button><button type="button" id="cloudCopyLocal">迁移本浏览器旧存档</button><button type="button" id="cloudResolve" hidden>处理云存档冲突</button></div>
 <button type="button" id="cloudLocal" hidden>退出云同步 · 返回本地</button></section>
 <section id="fileSyncOptions"><b>自选文件存档</b><div class="syncActions"><button class="primary" onclick="linkArchive(false)">关联已有 JSON</button><button onclick="linkArchive(true)">创建文件存档</button><button onclick="resumeArchive()">重新授权 / 同步</button><button onclick="unlinkArchive()">解除关联</button><button onclick="resolveArchive()">处理文件冲突</button></div><p class="note">电脑 Chrome / Edge 支持直接关联 JSON。iPhone 请使用云同步，或手动导入及导出。</p></section>
-<div id="plannerDataActions" class="syncActions"><button onclick="backup()">导出备份</button><button onclick="$('import').click()">导入备份</button><button onclick="editWork()">工作时间设置</button><button onclick="editProject()">＋ 项目</button></div><input type="file" id="import" accept=".json,application/json" hidden onchange="restore(this)"><p id="saveState" class="note"></p><div class="actions"><button onclick="syncDialog.close()">关闭</button></div></dialog><style>
+<div id="plannerDataActions" class="syncActions"><button onclick="backup()">导出备份</button><button onclick="$('import').click()">导入备份</button><button onclick="editWork()">工作时间设置</button></div><input type="file" id="import" accept=".json,application/json" hidden onchange="restore(this)"><p id="saveState" class="note"></p><div class="actions"><button onclick="syncDialog.close()">关闭</button></div></dialog><style>
 /* V26.25 flat, aligned weekly list */
 #extra .organizeGrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;gap:clamp(42px,5vw,88px)!important;align-items:start}
 #extra #milePane{border:0!important;padding:0!important}
@@ -786,12 +786,12 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 /* Existing projects at the foot of the Gantt name column. */
 #board .grid>.projectChooser{height:38px;overflow:visible;padding:3px 12px!important}
 #board .projectChooser select{
-  width:100%;min-width:0;height:30px;box-sizing:border-box;padding:0 20px 0 0!important;
+  width:100%;min-width:0;height:30px;box-sizing:border-box;padding:0!important;
   border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
   color:#c7c9cc;font:400 13px/1.5 var(--type);cursor:pointer;text-overflow:ellipsis;
   appearance:none;-webkit-appearance:none;pointer-events:auto!important
 }
-#board .projectChooser:after{content:"";position:absolute;right:14px;top:50%;width:5px;height:5px;border-right:1.5px solid #c7c9cc;border-bottom:1.5px solid #c7c9cc;transform:translateY(-75%) rotate(45deg);pointer-events:none}
+#board .projectChooser:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-right:1.5px solid #c7c9cc;border-bottom:1.5px solid #c7c9cc;transform:translate(-50%,-75%) rotate(45deg);pointer-events:none}
 #board .projectChooser select:hover:not(:disabled),#board .projectChooser select:focus-visible{color:#74808c}
 #board .projectChooser select option{color:#54687d}
 #board .projectChooser select option:disabled,#board .projectChooser select:disabled{color:#c7c9cc}
@@ -843,8 +843,7 @@ dialog:not(#taskDialog)>form>.actions{margin-top:auto;padding-top:20px;}
 }
 @media(max-width:700px){
  #board .grid>.projectChooser{padding:3px 6px!important}
- #board .projectChooser select{padding:0 16px 0 0!important;font-size:11px;height:32px}
- #board .projectChooser:after{right:8px}
+ #board .projectChooser select{padding:0!important;font-size:11px;height:32px}
  #board .label.project .hideProjectRow{pointer-events:auto!important}
  #board .label.project .hideProjectRow+.tiny{display:none!important}
  #extra .historyWeeks .archiveWeek summary{flex-wrap:wrap;gap:3px 6px}
@@ -928,7 +927,7 @@ function projectOptions(projects){
 }
 function ganttProjectChooser(available){
   const label=available.length?'选择项目':state.projects.length?'暂无可选项目':'暂无项目';
-  return `<div class="label projectChooser"><select id="ganttProjectPicker" aria-label="选择项目" onchange="showGanttProject(this.value)" ${available.length?'':'disabled'}><option value="" selected disabled>${label}</option>${projectOptions(available)}</select></div><div aria-hidden="true"></div>`;
+  return `<div class="label projectChooser"><select id="ganttProjectPicker" aria-label="${label}" title="${label}" onchange="showGanttProject(this.value)" ${available.length?'':'disabled'}><option value="" selected disabled aria-label="${label}"></option>${projectOptions(available)}</select></div><div aria-hidden="true"></div>`;
 }
 function showGanttProject(id){
   if(!id||!state.projects.some(p=>p.id===id&&!p.archived))return;
